@@ -54,6 +54,8 @@ The core concepts have their own pages:
   limits and overtime, pauses, and corrections.
 - [Multiplayer](product/multiplayer.md): the game on the server, join
   codes, table and seated devices, and who may tap what.
+- [Pre-game draft](product/pre-game-draft.md): an account-based, persistent
+  draft for player slots, factions, and the starting Speaker before game day.
 - [New versions](product/versions.md): one version on the server and on
   every device, the reload after an update, and a game that the server
   cannot read.
