@@ -381,17 +381,34 @@ Depends on: 1, 4
 Build the agenda screen from the mockup, on the table device and on a seated
 phone.
 
-- [ ] Update `src/ui/screens/AgendaScreen.tsx` for the five stages. Split it
+- [x] Update `src/ui/screens/AgendaScreen.tsx` for the five stages. Split it
       into components when it passes 200 lines.
-- [ ] Add the ballot entry, the running count, the order controls, and the
+- [x] Add the ballot entry, the running count, the order controls, and the
       Resolve choices.
-- [ ] Port the new mockup styles to `src/styles/mockup/`.
-- [ ] Search `src/ui/` and the mockup for text that states the old agenda
+- [x] Port the new mockup styles to `src/styles/mockup/`.
+- [x] Search `src/ui/` and the mockup for text that states the old agenda
       flow.
-- [ ] Add the Argent Flight and Nekro Virus rules to the voting order help
+- [x] Add the Argent Flight and Nekro Virus rules to the voting order help
       text on the Speaker & Seating screen.
-- [ ] Replace the placeholder abstain ballot and the placeholder Resolve
+- [x] Replace the placeholder abstain ballot and the placeholder Resolve
       outcome in `src/ui/GameScreen.tsx`.
+
+The screen was driven through a real game on the dev server, as a table
+device and as a seated phone. The screenshots and the driver are in
+`.context/agenda-vote-tally/ui/` and `.context/agenda-vote-tally/ui-driver/`.
+
+Design calls of Milestone 5, 2026-11-30:
+
+- Change opens the three kinds in the stage panel, and its button reads
+  Cancel while they show.
+- A disabled `mini` button shows dimmed, for Change and the order controls.
+- The vote number is a field in the stepper, so a tap opens the number keys.
+- With no discussion limit, the clock reads "no limit set" and has no bar.
+- The Resolve pick and the ballot drafts stay on each device. A reload picks
+  the suggestion again.
+- A typed name takes at most 60 characters.
+- The Settings vote limit reads "Per player, casting a ballot", because the
+  Argent Flight rule changes the order that the old text named.
 
 ## Milestone 6: Model, strict Open voting
 

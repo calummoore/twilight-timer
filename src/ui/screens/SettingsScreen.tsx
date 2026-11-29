@@ -25,7 +25,7 @@ const TIMERS: { key: TimerKey; label: string; about: string }[] = [
     label: 'Agenda discussion',
     about: 'Per agenda, before voting opens.',
   },
-  { key: 'vote', label: 'Vote', about: 'Per player, from the speaker’s left.' },
+  { key: 'vote', label: 'Vote', about: 'Per player, casting a ballot.' },
   {
     key: 'statusPhase',
     label: 'Status phase',

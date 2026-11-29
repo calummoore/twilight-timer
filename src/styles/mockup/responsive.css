@@ -55,11 +55,12 @@
   .setup-grid{grid-template-columns:1fr; height:auto}
   .status .side, .agenda .col{display:contents}
   .status .timer{order:-1}
+  /* The agenda card, the discussion clock, the panel of the stage, and the count come first. The count follows the
+     panel of the stage, because the two share an order. The voting order comes last. */
   .agenda .ag-card{order:-3}
   .agenda .ag-disc{order:-2}
   .agenda .ag-now{order:-1}
-  .agenda .ag-tally{order:1}
-  .agenda .ag-resolve{order:2}
+  .agenda .ag-tally{order:-1}
   .join-grid{grid-template-columns:1fr; padding:0 24px; gap:24px}
 }
 
@@ -220,10 +221,50 @@
   .agenda-card p{font-size:12.5px}
   .voter-now{padding:14px; gap:10px}
   .voter-now .t{font-size:48px}
-  .vote-row{grid-template-columns:24px 1fr 80px 50px; gap:9px; padding:10px 11px; margin-bottom:6px}
-  .vote-row .nm{font-size:15px}
-  .vote-row .vt{font-size:14.5px}
-  .vote-row .badge{font-size:10px; padding:5px 4px}
+  /* the five stages become five thin bars, and the title of the card names the stage */
+  .ag-steps{gap:3px; margin-top:10px; padding:0; border:none; background:none}
+  .ag-steps span{height:4px; padding:0; font-size:0; border-radius:2px; background:#2a2140}
+  .ag-steps span.done{background:#6b54a0}
+  .ag-steps span.done::before{content:none}
+  .ag-steps span.on{background:#b58bef}
+  .agenda-card h4{margin-top:10px}
+  .ag-acts .ibtn{padding:7px 10px}
+  .ag-kind{font-size:14px}
+  .ag-disc .tabletimer{padding:14px 0 8px}
+  .ag-lim{padding:0 14px 12px}
+  .ag-disc.done{padding:11px 14px}
+  .ag-kinds{padding:12px; gap:8px}
+  .kind{padding:11px 14px}
+  .kind b{font-size:17px}
+  /* a voter row: the name and the ballot on the first line, the mark on a line of its own, then the order controls */
+  .vote-row{grid-template-columns:24px minmax(0,1fr) 78px 22px 40px; column-gap:8px; padding:8px 11px; margin-bottom:6px; min-height:50px}
+  .ag-votes.wide .vote-row{grid-template-columns:24px minmax(0,1fr) 22px 40px}
+  .vote-row .who{display:contents}
+  .vote-row .nm{grid-column:2; grid-row:1; min-width:0; font-size:15px}
+  .vote-row .mk{grid-column:2 / -1; grid-row:2; font-size:11px; margin-top:2px}
+  .vote-row .vv{font-size:16px}
+  .vote-row .vt{font-size:13.5px}
+  .vote-row .badge{font-size:9.5px; letter-spacing:.06em; padding:5px 3px}
+  .vote-row .oa, .vote-row.now .oa, .vote-row.skip .oa{grid-column:2 / -1; grid-row:3; justify-self:start; flex-wrap:wrap; margin-top:7px}
+  .vote-row .oa .mini{padding:7px 10px}
+  /* an Elect Other agenda: a name can be long, so the ballot goes under the name */
+  .ag-votes.wide .vote-row .badge{grid-column:2 / -1; grid-row:3; justify-self:start; max-width:100%; margin-top:6px; font-size:12.5px;
+    letter-spacing:0; padding:4px 9px}
+  .ag-votes.wide .vote-row .vv{grid-column:3}
+  .ag-votes.wide .vote-row .vt{grid-column:4}
+  .vote-row .bedit{grid-column:1 / -1; grid-row:4}
+  .bedit .bbtns{flex-basis:100%; justify-content:flex-end}
+  .voter-now .big{font-size:17px; padding:16px 12px}
+  .out-b .big{font-size:19px; padding:17px 12px}
+  .rsopt .badge, .tl .badge{white-space:normal; text-align:left}
+  .bopt{font-size:16px; padding:12px 8px}
+  .bopt.pl{font-size:14.5px}
+  .bvotes .stepper button{width:44px}
+  .tally{padding:4px 14px}
+  .tl b{font-size:22px}
+  .tally-f{padding:10px 14px 12px}
+  .out-b{padding:12px}
+  .rsopt.pl{padding:11px 6px; gap:6px; font-size:14px}
 
   /* round summary and post-game stats */
   .stat-grid, .stat-grid.five{grid-template-columns:1fr 1fr; gap:9px}
