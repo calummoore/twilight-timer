@@ -57,6 +57,12 @@ export type FactionId = (typeof FACTIONS)[number]['id']
 /** The faction whose "0" token puts its holder first in initiative order. */
 export const NAALU: FactionId = 'naalu'
 
+/** The faction that votes first on each agenda: its ability Zeal. */
+export const ARGENT: FactionId = 'argent'
+
+/** The faction that cannot vote on agendas: its ability Galactic Threat. */
+export const NEKRO: FactionId = 'nekro'
+
 export function isFactionId(raw: unknown): raw is FactionId {
   return FACTIONS.some((f) => f.id === raw)
 }

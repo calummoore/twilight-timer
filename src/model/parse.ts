@@ -22,16 +22,17 @@ import type { Game } from './types'
  */
 export function parseGame(raw: unknown): Game | null {
   const game = isFields(raw) ? upgrade(raw) : null
-  if (game?.version !== 7) return null
+  if (game?.version !== 8) return null
   const players = listOf(game.players, parsePlayer)
   const actions = listOf(game.actions, parseAction)
   const pauses = listOf(game.pauses, parsePause)
   const voids = listOf(game.voids, parseInterval)
   const limitsLog = listOf(game.limitsLog, parseLimitsChange)
-  const { startedAt, firstSpeakerId, windowEndsTurn } = game
+  const { startedAt, firstSpeakerId, windowEndsTurn, factionVoteRules } = game
   if (!players || !actions || !pauses || !voids || !limitsLog) return null
   if (!isNumber(startedAt) || typeof firstSpeakerId !== 'string') return null
   if (typeof windowEndsTurn !== 'boolean') return null
+  if (typeof factionVoteRules !== 'boolean') return null
   const isPlayer = (id: unknown) => players.some((p) => p.id === id)
   if (!isPlayer(firstSpeakerId)) return null
   const owner = game.naaluTokenOwnerId
@@ -39,12 +40,13 @@ export function parseGame(raw: unknown): Game | null {
     return null
   }
   return {
-    version: 7,
+    version: 8,
     startedAt,
     players,
     firstSpeakerId,
     naaluTokenOwnerId: owner,
     windowEndsTurn,
+    factionVoteRules,
     actions,
     pauses,
     voids,
@@ -62,9 +64,25 @@ function upgrade(raw: Fields): Fields {
     case 6:
       // Builds before seat moves have the shape of version 7.
       return upgrade({ ...raw, version: 7 })
+    case 7: {
+      // Builds before the vote tally voted in the order around the table,
+      // and their agenda taps kept no voter, no ballot, and no outcome.
+      const actions = Array.isArray(raw.actions)
+        ? raw.actions.map(olderAgendaTap)
+        : raw.actions
+      return upgrade({ ...raw, version: 8, factionVoteRules: false, actions })
+    }
     default:
       return raw
   }
+}
+
+/** An action of version 7 in the shape of version 8. */
+function olderAgendaTap(raw: unknown): unknown {
+  if (!isFields(raw)) return raw
+  if (raw.kind === 'voteCast') return { ...raw, playerId: null, ballot: null }
+  if (raw.kind === 'agendaResolved') return { ...raw, outcome: null }
+  return raw
 }
 
 /** Reads stored settings. Missing or broken fields fall back to defaults. */

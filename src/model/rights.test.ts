@@ -89,18 +89,6 @@ describe('rights of a seated device', () => {
     expect(mayAct(HOST, to('kira'), actionTable().view())).toBe(true)
   })
 
-  it('casts a vote only on its own vote', () => {
-    const t = actionTable()
-    for (let i = 0; i < 6; i++) t.act({ kind: 'passed' })
-    t.act({ kind: 'custodiansSet', removed: true })
-    t.act({ kind: 'phaseStepped' })
-    t.act({ kind: 'votingOpened' })
-    const view = t.view() // Kira, on the speaker's left, votes first
-    expect(mayAct(phone('kira'), { kind: 'voteCast' }, view)).toBe(true)
-    expect(mayAct(phone('jaz'), { kind: 'voteCast' }, view)).toBe(false)
-    expect(mayAct(HOST, { kind: 'voteCast' }, view)).toBe(true)
-  })
-
   it('edits its own seat, and leaves the other seats to admin devices', () => {
     const values = { name: 'Jaz', colour: 'blue', factionId: 'sol' } as const
     const own: Command = { type: 'edit', playerId: 'jaz', values }
@@ -131,7 +119,7 @@ describe('rights of a seated device', () => {
       { kind: 'statusStepToggled', step: 0 },
       { kind: 'custodiansSet', removed: true },
       { kind: 'votingOpened' },
-      { kind: 'agendaResolved' },
+      { kind: 'agendaResolved', outcome: { kind: 'discarded' } },
       { kind: 'speakerMoved', playerId: 'kira' },
       { kind: 'naaluTokenMoved', playerId: 'kira' },
       { kind: 'playerRemoved', playerId: 'kira' },

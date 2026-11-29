@@ -1,10 +1,5 @@
 import type { FoldState } from './fold-state'
-import {
-  initiativeOrder,
-  pickOrder,
-  voteOrder,
-  type InitiativeSlot,
-} from './orders'
+import { initiativeOrder, pickOrder, type InitiativeSlot } from './orders'
 import { cardsEach } from './rules'
 
 /** Who acts next: readers of the fold state that change nothing. */
@@ -20,13 +15,6 @@ export function currentPicker(s: FoldState): string | null {
   const fewest = Math.min(...order.map(held))
   if (fewest >= cardsEach(s.game.players.length)) return null
   return order.find((id) => held(id) === fewest) ?? null
-}
-
-export function currentVoter(s: FoldState): string | null {
-  const voted = s.agenda?.voted ?? []
-  return (
-    voteOrder(s.seats, s.speakerId).find((id) => !voted.includes(id)) ?? null
-  )
 }
 
 /** This round's initiative order of the seated players, with the "0" token. */

@@ -1,4 +1,6 @@
-import { currentPicker, currentVoter, nextActive } from './fold-orders'
+import { currentVoter, enterStage, type AgendaState } from './agenda-state'
+import { currentPicker, nextActive } from './fold-orders'
+import type { Reaction } from './fold-reaction'
 import { STATUS_STEPS } from './rules'
 import { limitAt } from './settings'
 import type {
@@ -21,25 +23,6 @@ export interface Segment {
   /** Time banked before a suspension, for a turn paused by a reaction window. */
   bankedMs: number
   card: number | null
-}
-
-export interface Reaction {
-  card: number
-  byId: string
-  /** The speaker when the window opened. */
-  speakerAtStart: string
-  startMs: number
-  /** The window length when it opened, or null when no limit applies. */
-  limitMs: number | null
-  extraMs: number
-  done: Map<string, number>
-  others: string[]
-}
-
-export interface AgendaState {
-  n: number
-  stage: 'discussion' | 'voting' | 'resolving'
-  voted: string[]
 }
 
 export interface FoldState {
@@ -140,11 +123,13 @@ export function toEntry(
   const limitMs = seg.limitKey
     ? limitAt(s.game.limitsLog, seg.limitKey, wall)
     : null
+  const agenda = seg.phase === 'agenda' ? s.agenda : null
   return {
     kind: seg.kind,
     phase: seg.phase,
     round: s.round,
-    agenda: seg.phase === 'agenda' ? (s.agenda?.n ?? null) : null,
+    agenda: agenda?.n ?? null,
+    vote: agenda?.vote ?? null,
     playerId: seg.playerId,
     startMs: seg.firstStartMs,
     durationMs,
@@ -160,77 +145,6 @@ export function close(s: FoldState, ms: number, wall: number): void {
   if (!s.segment) return
   s.entries.push(toEntry(s, s.segment, ms, wall, false))
   s.segment = null
-}
-
-export function reactionEntry(
-  s: FoldState,
-  r: Reaction,
-  ms: number,
-  running: boolean,
-): Entry {
-  const durationMs = Math.max(0, ms - r.startMs)
-  const limitMs = r.limitMs === null ? null : r.limitMs + r.extraMs
-  return {
-    kind: 'reaction',
-    phase: 'action',
-    round: s.round,
-    agenda: null,
-    playerId: null,
-    startMs: r.startMs,
-    durationMs,
-    limitMs,
-    overtimeMs: limitMs === null ? 0 : Math.max(0, durationMs - limitMs),
-    card: r.card,
-    reactions: r.others.map((playerId) => ({
-      playerId,
-      tookMs: r.done.get(playerId) ?? durationMs,
-      marked: r.done.has(playerId),
-    })),
-    running,
-  }
-}
-
-/**
- * Closes the reaction window and resumes the suspended turn. When no turn is
- * suspended, because the card player left or `endReaction` ended the turn,
- * the next turn starts instead, unless `advance` is false.
- */
-export function closeReaction(s: FoldState, ms: number, advance = true): void {
-  if (!s.reaction) return
-  s.entries.push(reactionEntry(s, s.reaction, ms, false))
-  s.reaction = null
-  if (s.suspended) s.segment = { ...s.suspended, startMs: ms }
-  else if (advance) nextTurn(s, ms)
-  s.suspended = null
-}
-
-/**
- * A tap closes the reaction window: the last mark, Mark all done, or the
- * removal of the last player it waits for. The strategic action was the
- * action of the turn, so the turn ends where the window began, and the next
- * turn starts at the close. A game from an older build resumes the turn.
- */
-export function endReaction(s: FoldState, ms: number, wall: number): void {
-  if (s.game.windowEndsTurn) endSuspendedTurn(s, wall)
-  closeReaction(s, ms)
-}
-
-/** The turn that opened the reaction window ends where the window began. */
-export function endSuspendedTurn(s: FoldState, wall: number): void {
-  if (!s.suspended) return
-  s.entries.push(toEntry(s, s.suspended, s.suspended.startMs, wall, false))
-  s.suspended = null
-}
-
-/**
- * In a game from an older build, a window with a limit closes itself when
- * the limit passes. Otherwise the window stays open and counts overtime.
- */
-export function expireReaction(s: FoldState, ms: number): void {
-  const r = s.reaction
-  if (!r || r.limitMs === null || s.game.windowEndsTurn) return
-  const end = r.startMs + r.limitMs + r.extraMs
-  if (ms >= end) closeReaction(s, end)
 }
 
 /** The next turn starts, or the status phase when nobody is left to play. */
@@ -265,16 +179,23 @@ export function openStrategySegment(s: FoldState, ms: number): void {
   else open(s, 'table', null, null, ms)
 }
 
+/** The vote clock of the current voter starts, or Resolve when nobody is left. */
 export function openVoteSegment(s: FoldState, ms: number): void {
   if (!s.agenda) return
   const voter = currentVoter(s)
   if (voter) {
-    s.agenda.stage = 'voting'
+    enterStage(s.agenda, 'voting')
     open(s, 'vote', voter, 'vote', ms)
   } else {
-    s.agenda.stage = 'resolving'
-    open(s, 'table', null, null, ms)
+    openResolve(s, ms)
   }
+}
+
+/** Resolve starts, on the table clock. */
+export function openResolve(s: FoldState, ms: number): void {
+  if (!s.agenda) return
+  enterStage(s.agenda, 'resolving')
+  open(s, 'table', null, null, ms)
 }
 
 export function startTurn(s: FoldState, id: string, ms: number): void {
@@ -283,8 +204,12 @@ export function startTurn(s: FoldState, id: string, ms: number): void {
   open(s, 'turn', id, 'turn', ms)
 }
 
-export function startAgenda(s: FoldState, n: number, ms: number): void {
-  s.phase = 'agenda'
-  s.agenda = { n, stage: 'discussion', voted: [] }
-  open(s, 'discussion', null, 'agendaDiscussion', ms)
+/**
+ * The round summary starts: after the second agenda, or after the status
+ * phase while the Custodians token is on Mecatol Rex.
+ */
+export function startSummary(s: FoldState, ms: number): void {
+  s.agenda = null
+  s.phase = 'summary'
+  open(s, 'table', null, null, ms)
 }

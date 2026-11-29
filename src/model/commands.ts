@@ -18,12 +18,13 @@ export function startGame(
   now: number,
 ): Game {
   return {
-    version: 7,
+    version: 8,
     startedAt: now,
     players,
     firstSpeakerId: speakerId,
     naaluTokenOwnerId: players.find((p) => p.factionId === NAALU)?.id ?? null,
     windowEndsTurn: true,
+    factionVoteRules: true,
     actions: [],
     pauses: [],
     voids: [],

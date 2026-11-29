@@ -72,8 +72,10 @@ function mayActFor(seat: string, input: ActionInput, game: GameView): boolean {
         r.speakerChoice.options.includes(input.playerId)
       )
     case 'voteCast':
+      // Its own ballot, on its own vote. Ballot edits need an admin device.
       return (
         v.phase === 'agenda' &&
+        input.playerId === seat &&
         v.voters.some((x) => x.state === 'now' && x.playerId === seat)
       )
     default:

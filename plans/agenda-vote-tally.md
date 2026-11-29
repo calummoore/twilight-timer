@@ -313,19 +313,19 @@ Depends on: 2
 
 Add the five stages, the ballots, the count, and the stored version.
 
-- [ ] Capture `src/model/fixtures/game-v7.json` from the build before the
+- [x] Capture `src/model/fixtures/game-v7.json` from the build before the
       change, and add a test that loads it.
-- [ ] Add the stages to the agenda state, and the actions for the outcome
+- [x] Add the stages to the agenda state, and the actions for the outcome
       kind, Riders and cards, a ballot on Vote cast, and a ballot edit.
-- [ ] Add the count to the view: the total of each outcome, the leader, the
+- [x] Add the count to the view: the total of each outcome, the leader, the
       abstains, and the voters still to vote. Join typed names by the seat
       name key.
-- [ ] Add the rights in `src/model/rights.ts`: own ballot on a seated
+- [x] Add the rights in `src/model/rights.ts`: own ballot on a seated
       device on its own vote, and ballot edits and table taps on an admin
       device.
-- [ ] Move the saved game to version 8, with the upgrade from version 7 and
+- [x] Move the saved game to version 8, with the upgrade from version 7 and
       its marker for the old order rule.
-- [ ] Add Vitest tests: each stage move, each ballot kind, the count with a
+- [x] Add Vitest tests: each stage move, each ballot kind, the count with a
       tie, typed names that differ in case, the rights, undo of each new tap, and one discussion entry from
       Reveal to Open voting.
 
@@ -336,18 +336,41 @@ Depends on: 3
 Add the order overrides, the faction rules, Replace agenda, Vote again, and
 the outcome on Resolve.
 
-- [ ] Apply Argent first and Nekro skipped from the factions of the game.
-- [ ] Add "Votes next", "Votes last", "Skip", and its undo for the current
+- [x] Apply Argent first and Nekro skipped from the factions of the game.
+- [x] Add "Votes next", "Votes last", "Skip", and its undo for the current
       agenda. Move the vote clock when the current voter changes.
-- [ ] Add Replace agenda and Vote again.
-- [ ] Add the outcome to Resolve, with the suggested outcome, the tie, and
+- [x] Add Replace agenda and Vote again.
+- [x] Add the outcome to Resolve, with the suggested outcome, the tie, and
       "Discarded, no outcome", from every stage.
-- [ ] Give each agenda vote a vote number, so that Vote again gets its own
+- [x] Give each agenda vote a vote number, so that Vote again gets its own
       entries in the view.
-- [ ] Keep the row of a removed voter with a ballot in the view.
-- [ ] Add Vitest tests: each override, the faction rules, the version 7
+- [x] Keep the row of a removed voter with a ballot in the view.
+- [x] Add Vitest tests: each override, the faction rules, the version 7
       marker, a speaker move and a seat move during voting, a removed voter with a ballot, Replace
       agenda, Vote again, Resolve, and undo of each.
+
+The model stores the version 8 game with the field `factionVoteRules`. The
+upgrade from version 7 sets it to false. Until Milestone 5, the old screen
+sends an abstain ballot on Vote cast and the leader on Resolve. The model
+agent's break checks are in `.context/agenda-vote-tally/model-mutants/`.
+
+Design calls of Milestones 3 and 4, 2026-11-30:
+
+- A missing outcome kind can be set in any stage, for "Resolve now" before a
+  kind and for an old game saved during a vote. A kind that is set cannot
+  change after voting opens.
+- During the vote, "Votes next" puts the voter right after the current
+  voter. The newest "Votes next" goes first, and the newest "Votes last"
+  goes last.
+- Replace agenda clears the table skips and keeps the Nekro Virus skip,
+  because its ability acts on every agenda.
+- Resolve accepts a player who left, because a ballot cast before the player
+  left can make them the leader.
+- The reaction window code moved to `src/model/fold-reaction.ts`, with no
+  change of behaviour, so that `fold-state.ts` stays short.
+- Open voting from Reveal and Discuss stays valid until the new screen
+  ships, because version 7 games and the old screen use it. Milestone 6
+  makes it valid only in an older game.
 
 ## Milestone 5: Agenda screen
 
@@ -365,8 +388,19 @@ phone.
 - [ ] Port the new mockup styles to `src/styles/mockup/`.
 - [ ] Search `src/ui/` and the mockup for text that states the old agenda
       flow.
+- [ ] Add the Argent Flight and Nekro Virus rules to the voting order help
+      text on the Speaker & Seating screen.
+- [ ] Replace the placeholder abstain ballot and the placeholder Resolve
+      outcome in `src/ui/GameScreen.tsx`.
 
-## Milestone 6: Verification, commit, review, and pull request
+## Milestone 6: Model, strict Open voting
+
+Depends on: 5
+
+- [ ] Accept Open voting from Reveal and Discuss only in a game with
+      `factionVoteRules` set to false, with a test.
+
+## Milestone 7: Verification, commit, review, and pull request
 
 Depends on: every other milestone
 

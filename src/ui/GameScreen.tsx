@@ -125,8 +125,12 @@ export function GameScreen(props: {
             view={v}
             rights={rights}
             onOpenVoting={() => dispatch({ kind: 'votingOpened' })}
-            onVoteCast={() => dispatch({ kind: 'voteCast' })}
-            onResolve={() => dispatch({ kind: 'agendaResolved' })}
+            onVoteCast={(playerId, ballot) =>
+              dispatch({ kind: 'voteCast', playerId, ballot })
+            }
+            onResolve={(outcome) =>
+              dispatch({ kind: 'agendaResolved', outcome })
+            }
           />
         )
       case 'summary':

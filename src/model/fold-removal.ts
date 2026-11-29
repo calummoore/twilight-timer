@@ -1,12 +1,6 @@
 import { tokenOwner } from './fold-orders'
-import {
-  close,
-  endReaction,
-  endSuspendedTurn,
-  followOrder,
-  nextTurn,
-  type FoldState,
-} from './fold-state'
+import { endReaction, endSuspendedTurn } from './fold-reaction'
+import { close, followOrder, nextTurn, type FoldState } from './fold-state'
 import { leftOf } from './orders'
 
 /**

@@ -1,3 +1,4 @@
+import { beforeVote, type Ballot, type Resolution } from '../../model/agenda'
 import { AGENDAS_PER_ROUND } from '../../model/rules'
 import type { GameView, PhaseView } from '../../model/view'
 import { pc } from '../colour'
@@ -12,22 +13,26 @@ export function AgendaScreen(props: {
   view: AgendaView
   rights: Rights
   onOpenVoting: () => void
-  onVoteCast: () => void
-  onResolve: () => void
+  onVoteCast: (playerId: string, ballot: Ballot) => void
+  onResolve: (outcome: Resolution) => void
 }) {
   const { game, view, rights } = props
-  const vote = { kind: 'voteCast' } as const
   const open = { kind: 'votingOpened' } as const
-  const resolve = { kind: 'agendaResolved' } as const
+  // Until the ballot entry and the outcome choice: an abstain, and the leader.
+  const ballot: Ballot = { kind: 'abstain' }
+  const outcome: Resolution = view.count.leader ?? { kind: 'discarded' }
+  const resolve = { kind: 'agendaResolved', outcome } as const
   const byId = new Map(game.players.map((p) => [p.id, p]))
   const timer = game.timer
   const voting = view.voters.find((v) => v.state === 'now')
   const voter = voting ? byId.get(voting.playerId) : undefined
+  const playerId = voting?.playerId ?? ''
+  const vote = { kind: 'voteCast', playerId, ballot } as const
   const voteClock =
     timer?.kind === 'vote'
       ? timerText(timer.elapsedMs, timer.limitMs, true)
       : null
-  const discussing = view.stage === 'discussion' && timer?.kind === 'discussion'
+  const discussing = beforeVote(view.stage) && timer?.kind === 'discussion'
   const discussionMs = discussing ? timer.elapsedMs : view.discussionMs
   const limitMs = discussing ? timer.limitMs : view.discussionLimitMs
   const discussionOver = limitMs !== null && discussionMs > limitMs
@@ -42,7 +47,7 @@ export function AgendaScreen(props: {
             Agenda {view.agenda} of {AGENDAS_PER_ROUND}
           </div>
           <h4>
-            {view.stage === 'discussion'
+            {beforeVote(view.stage)
               ? 'Discussion'
               : view.stage === 'voting'
                 ? 'Voting'
@@ -134,7 +139,7 @@ export function AgendaScreen(props: {
               <button
                 className="big small"
                 disabled={!rights.may(vote)}
-                onClick={props.onVoteCast}
+                onClick={() => props.onVoteCast(playerId, ballot)}
               >
                 <WaitLabel
                   waitsFor={rights.waits(vote, whose(voter.name, 'vote'))}
@@ -144,7 +149,7 @@ export function AgendaScreen(props: {
             </div>
           ) : (
             <div className="voter-now">
-              {view.stage === 'discussion' ? (
+              {beforeVote(view.stage) ? (
                 <button
                   className="big small"
                   disabled={!rights.may(open)}
@@ -162,7 +167,7 @@ export function AgendaScreen(props: {
         <button
           className="big md ag-resolve"
           disabled={!rights.may(resolve)}
-          onClick={props.onResolve}
+          onClick={() => props.onResolve(outcome)}
         >
           <WaitLabel waitsFor={rights.waits(resolve, null)} />
           {last ? 'RESOLVE → END ROUND' : `RESOLVE → AGENDA ${view.agenda + 1}`}
