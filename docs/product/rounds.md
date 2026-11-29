@@ -6,15 +6,16 @@ Part of the [TI4 Nexus product spec](../product.md).
 
 The app models the full TI4 round so it always knows what it's timing:
 
-| Phase        | What's timed                                                       |
-| ------------ | ------------------------------------------------------------------ |
-| **Strategy** | Per-player pick time, in speaker order                             |
-| **Action**   | Per-player turn clock — the chess clock. The bulk of the game.      |
-| **Status**   | Whole-table timer across the seven status steps                     |
-| **Agenda**   | Per-agenda discussion timer + per-player voting timer, seating order |
+| Phase        | What's timed                                                           |
+| ------------ | ---------------------------------------------------------------------- |
+| **Strategy** | Per-player pick time, in speaker order                                 |
+| **Action**   | Per-player turn clock — the chess clock. The bulk of the game.         |
+| **Status**   | Whole-table timer across the seven status steps                        |
+| **Agenda**   | Per-agenda discussion clock until voting opens + per-player vote clock |
 
 Agenda phase only appears once the Custodians token has been removed from
-Mecatol Rex; before that the round goes Strategy → Action → Status.
+Mecatol Rex. Before that, the round goes Strategy → Action → Status. Each agenda
+phase has two agendas, as [Agenda phase](agenda.md) says.
 
 ## Seating and the speaker
 
@@ -23,18 +24,22 @@ sitting. The **speaker is a pointer into that ring** — nothing more.
 
 Two orders derive from it, and they are not the same:
 
-| Order                   | Derivation                                          |
-| ----------------------- | --------------------------------------------------- |
-| **Strategy pick order** | Speaker first, then clockwise                        |
-| **Agenda voting order** | Starts to the speaker's left, clockwise; speaker last |
+| Order                   | Derivation                                                                    |
+| ----------------------- | ----------------------------------------------------------------------------- |
+| **Strategy pick order** | Speaker first, then clockwise                                                 |
+| **Agenda voting order** | Starts to the speaker's left, clockwise, speaker last, then two faction rules |
 
 The speaker votes last because they break ties.
+[The voting order](agenda.md#the-voting-order) gives the two faction rules.
 
-Because both are derived, **moving the speaker token is the only action needed** —
-the app never asks anyone to re-order anything. This matters because the token
-genuinely moves during play: the Politics (3) primary ability hands it to a
-player who does not hold it, and some agendas elect a new speaker. The token is
-editable from the speaker chip in the top bar, visible on every in-game screen.
+Because both are derived, **moving the speaker token is the only action needed**
+when the token moves. Both orders follow at once, with no re-order step. This
+matters because the token genuinely moves during play: the Politics
+(3) primary ability hands it to a player who does not hold it, and some agendas
+elect a new speaker. The token is editable from the speaker chip in the top bar,
+visible on every in-game screen. The table changes the voting order by hand only
+when a card changes it for one agenda, as [The voting order](agenda.md#the-voting-order)
+says.
 
 The token does not move at the start of a round. A player moves it in one of
 two places: the Speaker & Seating screen, which the speaker chip opens, or the
@@ -209,6 +214,11 @@ A removal applies at once, in any phase:
 - In a reaction window, a player who leaves counts as done. When the player
   who played the card leaves, their turn ends. The next turn starts when the
   window closes.
+- In the agenda phase, a ballot that they cast stays in the count. Their row
+  stays in the voting order of that agenda, dimmed and with no number, so that
+  the table sees the ballot and an admin device can still edit it. They are no
+  longer an outcome of Elect Player. Rejected: taking their ballot out of the
+  count, because no TI4 rule covers the case, and the table is the authority.
 - When the speaker leaves, the token passes to the next player clockwise, the
   player on their left, as the TI4 rules say. The remove dialog names that
   player before the table confirms. Rejected: asking the table for the new

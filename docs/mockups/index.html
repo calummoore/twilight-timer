@@ -2113,7 +2113,7 @@ const agCard = (a, me) => { const pre = PRE_VOTE.includes(a.stage), at = AG_STAG
     <h4>${AG_STAGES[at][1]}</h4>
     <p>${AG_TEXT[a.stage]}</p>
     ${a.text?`<p class="later ag-text">${a.text}${LATER}</p>`:''}
-    ${kind?`<div class="ag-kind"><span class="lbl">Outcomes</span><b>${kind[1]}</b>${pre&&me.admin?'<button class="mini">Change</button>':''}</div>`:''}
+    ${kind?`<div class="ag-kind"><span class="lbl">Outcomes</span><b>${kind[1]}</b>${pre?`<button class="mini"${dis}>Change</button>`:''}</div>`:''}
   </div>`; };
 
 // The discussion clock runs from Reveal to Open voting. After it, the clock stays as one line.

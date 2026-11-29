@@ -184,6 +184,9 @@ table can mis-tap the kind, and no ballot depends on it before the vote.
   current voter, as for a seat move today.
 - A speaker move and a seat move derive the order again. The overrides of the
   current agenda stay.
+- The Change button of the outcome kind shows disabled on a device without
+  admin, as every control that a device may not use does. Design call,
+  2026-11-30: the mockup hid it, and no design call covered that.
 - The order controls show on each row on an admin device, and not on a
   seated device. The current voter has no "Votes next". Before the vote,
   "Votes next" puts a voter first, also before the Argent Flight. A skipped
@@ -199,8 +202,8 @@ table can mis-tap the kind, and no ballot depends on it before the vote.
 - Replace agenda is available in Reveal, Discuss, and Riders and cards. It
   starts a new agenda with the same number in the Reveal stage. It clears the
   outcome kind, the skips, and the order overrides, and the faction rules
-  apply again. The discussion entry opens again, also from Riders and
-  cards. The rules say that a replacement is a new agenda, so a Political
+  apply again. The old agenda keeps its discussion time, and a new
+  discussion entry opens for the new agenda, also from Riders and cards. The rules say that a replacement is a new agenda, so a Political
   Secret on the old agenda ends.
 - Replace agenda and "Resolve now" sit on the agenda card, because both act
   on the whole agenda. "Resolve now" before an outcome kind shows the three
@@ -208,6 +211,9 @@ table can mis-tap the kind, and no ballot depends on it before the vote.
 - Resolve shows the count and the outcome choice in one list. Vote again
   waits until the table picks an outcome. Design call, 2026-11-29, from the
   mockup.
+- The Resolve tap waits until an outcome is picked, as Vote cast waits for
+  a full ballot. The suggestion starts picked. Design call, 2026-11-30: an
+  agenda then always keeps its outcome, also after a tie.
 - Resolve suggests the leading outcome. On a tie or with no votes, the table
   picks the speaker's choice. The table can pick any outcome, or "Discarded,
   no outcome" for Deadly Plot. The app keeps the outcome with the agenda.
@@ -281,20 +287,25 @@ Depends on: 1
 
 State the stages, the tally, the order rules, and the rights as requirements.
 
-- [ ] Add an "Agenda phase" section to `docs/product/rounds.md`: the five
+- [x] Add an "Agenda phase" section to `docs/product/rounds.md`: the five
       stages, the ballots, the count, the voting order with the Argent and
       Nekro rules and the overrides, Replace agenda, Vote again, Resolve,
       and players who leave. Give each rejected alternative.
-- [ ] Update the round structure table, the voting order table, and the
+- [x] Update the round structure table, the voting order table, and the
       sentence "the app never asks anyone to re-order anything" in
       `docs/product/rounds.md`.
-- [ ] Update `docs/product.md`: the Agenda Phase row of the screen table,
+- [x] Update `docs/product.md`: the Agenda Phase row of the screen table,
       the MVP scope line "No agenda vote tally", and the `vote` entry of the
       data model sketch.
-- [ ] Update the rights table in `docs/product/multiplayer.md`: ballot edits
+- [x] Update the rights table in `docs/product/multiplayer.md`: ballot edits
       on an admin device, and the table taps of the new stages.
-- [ ] Update `docs/product/clocks.md`: the new taps in the corrections
+- [x] Update `docs/product/clocks.md`: the new taps in the corrections
       list, and the ballot edit as a third correction.
+- [x] Move the agenda rules to `docs/product/agenda.md`, and the rights
+      table to `docs/product/who-may-tap-what.md`, so that `rounds.md` stays
+      under the length target of the `documentation` skill.
+
+`multiplayer.md` is now 270 lines. It was 303 lines before this change.
 
 ## Milestone 3: Model, stages and ballots
 

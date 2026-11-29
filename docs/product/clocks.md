@@ -77,6 +77,11 @@ Configurable limits: turn, reaction window, agenda discussion, per-player vote,
 status phase, strategy pick. Each is independently on/off with its own duration,
 under a master "enforce time limits" switch.
 
+The agenda discussion limit applies to the discussion clock of each agenda. One
+discussion clock runs from Reveal until Open voting, as
+[Stages and clocks](agenda.md#stages-and-clocks) says. The vote limit applies to
+the vote clock of each voter.
+
 ## Pauses
 
 The table can pause the whole game from the top bar: for food, a phone call, or
@@ -118,11 +123,13 @@ A game saved by a build without reasons has no rule checks.
 Game state is a fold over an **append-only log of actions**. The log records
 every game tap: card picks, turns ended, passes, strategy cards played,
 reaction marks and window changes, phase steps, status steps, the Custodians
-switch, votes, agenda resolutions, speaker moves, seat moves, Naalu token
+switch, the outcome kind and the stage moves of each agenda, votes with their
+ballots, ballot edits, voting order changes, Replace agenda, Vote again,
+agenda resolutions with their outcomes, speaker moves, seat moves, Naalu token
 moves, player removals, and the game end. So undo can take back any tap. Pauses with their
 rule checks, and time-limit changes, are kept beside the log, not in it.
 
-Because state is *derived*, it is never edited directly. There are exactly two
+Because state is *derived*, it is never edited directly. There are exactly three
 correction operations, and deliberately no others:
 
 **Undo** — pops the last action off the log. It lives permanently on the action
@@ -137,9 +144,18 @@ that action and the undo is charged to nobody, like a pause.
 nothing is derived from it, so editing one has no consequence beyond the totals
 it feeds. Freely available on any logged entry, at any time, with no guards.
 
-The history screen lists every action, newest first, and offers those same two
-operations per row. "Undo to here" is not a third operation — it is just undo
-repeated, so the row states how many presses it saves and what comes off.
+**Edit a ballot** — changes one ballot of an agenda: its outcome, its number of
+votes, or Abstain. In Resolve, it also enters a ballot for a voter who has none.
+Only an admin device edits a ballot, and only until the Resolve tap of its
+agenda. The edit is for cards such as Distinguished Councilor and Bribery, and
+for a mis-entry. The edit is a tap in the log, so undo takes it back. It changes
+the count and the suggested outcome, and no clock.
+[Ballots and the count](agenda.md#ballots-and-the-count) gives the rules.
+
+The history screen lists every action, newest first, and offers undo and Edit
+time per row. The Agenda Phase screen offers the ballot edit. "Undo to here" is
+not another operation — it is just undo repeated, so the row states how many
+presses it saves and what comes off.
 
 What is deliberately **not** offered: reassigning a turn to a different player,
 or deleting a logged entry. Turn order is derived from initiative, so a turn
