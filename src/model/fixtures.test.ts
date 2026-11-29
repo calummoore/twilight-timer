@@ -139,7 +139,7 @@ describe('the stored shapes of older builds', () => {
         outcome: { kind: 'for' },
         votes: 3,
       } as const
-      expect(t.act({ kind: 'voteCast', playerId: id, ballot })).toBe(true)
+      expect(t.act({ kind: 'voteCast', playerId: id, ballot }), id).toBe(true)
     }
     t.wait(10 * SEC)
     expect(t.act({ kind: 'agendaResolved', outcome: { kind: 'for' } })).toBe(

@@ -33,9 +33,14 @@ export function agendaTable(): Table {
 
 /** The table taps the kind, Riders and cards, and Open voting. */
 export function openVoting(t: Table, kind: OutcomeKind = 'forAgainst'): void {
-  t.act({ kind: 'outcomeKindSet', outcomeKind: kind })
-  t.act({ kind: 'ridersOpened' })
-  t.act({ kind: 'votingOpened' })
+  const taps = [
+    { kind: 'outcomeKindSet', outcomeKind: kind },
+    { kind: 'ridersOpened' },
+    { kind: 'votingOpened' },
+  ] as const
+  for (const tap of taps) {
+    if (!t.act(tap)) throw new Error(`the game rejected ${tap.kind}`)
+  }
 }
 
 /** The agenda view. Fails when the game is not in the agenda phase. */

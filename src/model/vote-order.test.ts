@@ -149,8 +149,10 @@ describe('the voting order', () => {
     t.act({ kind: 'resolveOpened' })
     expect(skip('tom', true)).toBe(false) // Resolve takes no order tap
     for (const place of ['next', 'last'] as const) {
-      expect(t.act({ kind: 'voterMoved', playerId: 'tom', place })).toBe(false)
+      const move = { kind: 'voterMoved', playerId: 'tom', place } as const
+      expect(t.act(move), place).toBe(false)
     }
+    expect(skip('wren', false)).toBe(false) // Resolve takes no Add back
   })
 
   it('starts the next agenda from the order around the table again', () => {

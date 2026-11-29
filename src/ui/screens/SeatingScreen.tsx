@@ -134,7 +134,9 @@ export function SeatingScreen(props: {
             <div className="ord-body">
               <div className="ordlist">{orderList(props.voteOrder)}</div>
               <div className="order-help">
-                Starts left of the speaker. The speaker votes last.
+                Starts left of the speaker.
+                {props.voteOrder.at(-1) === props.speakerId &&
+                  ' The speaker votes last.'}
                 {voteRules.length > 0 && ` ${voteRules.join(' ')}`}
               </div>
             </div>

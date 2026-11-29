@@ -171,7 +171,8 @@ lose its result after a tie. The Resolve tap of the first agenda starts the seco
 
 **Vote again** is a Resolve choice on an Elect Other agenda, for Miscount
 Disclosed, which puts the law that it elects to a new vote. Vote again waits
-until an outcome is picked, as the Resolve tap does. It keeps that outcome for this vote, and
+until an outcome is picked, also the suggestion. Discarded, no outcome, elects
+no law, so Vote again stays off. Vote again keeps the outcome for this vote, and
 starts the next vote of the same agenda, such as vote 2, in Reveal. There the
 table taps the kind of the elected law. The new vote has its own discussion
 clock, no skips, and no order changes, and the two faction rules apply again.

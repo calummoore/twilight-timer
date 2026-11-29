@@ -182,21 +182,6 @@ describe('the stages of an agenda', () => {
     }
   })
 
-  it('takes no vote of an older build in a new game, also in its vote', () => {
-    const t = agendaTable()
-    openVoting(t)
-    const at = T0 + 60 * MIN
-    const older: Action[] = [
-      { kind: 'voteCast', playerId: null, ballot: null, at },
-      { kind: 'agendaResolved', outcome: null, at },
-    ]
-    const actions = [...t.game.actions, ...older]
-    const n = t.game.actions.length
-    expect(foldGame({ ...t.game, actions }).rejected).toEqual([n, n + 1])
-    const game = { ...t.game, factionVoteRules: false, actions }
-    expect(foldGame(game).rejected).toEqual([])
-  })
-
   it('plays a whole agenda with the taps of this build in an older game', () => {
     const t = olderVoteTable()
     playToAgenda(t)
@@ -204,9 +189,8 @@ describe('the stages of an agenda', () => {
     // The order around the table: no faction rule acts in an older game.
     for (const id of ['kira', 'tom', 'priya', 'sam', 'wren', 'jaz']) {
       t.wait(5 * SEC)
-      expect(
-        t.act({ kind: 'voteCast', playerId: id, ballot: votes(FOR, 2) }),
-      ).toBe(true)
+      const ballot = votes(FOR, 2)
+      expect(t.act({ kind: 'voteCast', playerId: id, ballot }), id).toBe(true)
     }
     expect(agenda(t).count.leader).toEqual(FOR)
     t.wait(10 * SEC)
@@ -215,17 +199,24 @@ describe('the stages of an agenda', () => {
   })
 
   it('takes the taps of an older build only in an older game', () => {
-    const t = agendaTable()
     const at = T0 + 60 * MIN
-    const older: Action[] = [
-      { kind: 'votingOpened', at },
+    const vote: Action[] = [
       { kind: 'voteCast', playerId: null, ballot: null, at },
       { kind: 'agendaResolved', outcome: null, at },
     ]
-    const actions = [...t.game.actions, ...older]
-    const n = t.game.actions.length
-    expect(foldGame({ ...t.game, actions }).rejected).toEqual([n, n + 1, n + 2])
-    const game = { ...t.game, factionVoteRules: false, actions }
-    expect(foldGame(game).rejected).toEqual([])
+    const cases: [string, boolean, Action[]][] = [
+      ['in Reveal', false, [{ kind: 'votingOpened', at }, ...vote]],
+      ['in the vote', true, vote],
+    ]
+    for (const [name, open, older] of cases) {
+      const t = agendaTable()
+      if (open) openVoting(t)
+      const actions = [...t.game.actions, ...older]
+      const n = t.game.actions.length
+      const all = older.map((_, i) => n + i)
+      expect(foldGame({ ...t.game, actions }).rejected, name).toEqual(all)
+      const game = { ...t.game, factionVoteRules: false, actions }
+      expect(foldGame(game).rejected, name).toEqual([])
+    }
   })
 })
