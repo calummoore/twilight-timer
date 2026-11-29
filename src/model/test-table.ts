@@ -77,8 +77,13 @@ export function olderVoteTable() {
   return tableOf({ ...game, factionVoteRules: false })
 }
 
-function tableOf(start: Game) {
-  let now = start.startedAt
+/** A table that plays on from a stored game, with its clock at `now`. */
+export function tableFrom(game: Game, now: number) {
+  return tableOf(game, now)
+}
+
+function tableOf(start: Game, at = start.startedAt) {
+  let now = at
   let game = start
   return {
     get game() {

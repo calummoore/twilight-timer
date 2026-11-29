@@ -148,6 +148,9 @@ describe('the voting order', () => {
     expect(skip('kira', true)).toBe(false) // a voter who voted keeps the vote
     t.act({ kind: 'resolveOpened' })
     expect(skip('tom', true)).toBe(false) // Resolve takes no order tap
+    for (const place of ['next', 'last'] as const) {
+      expect(t.act({ kind: 'voterMoved', playerId: 'tom', place })).toBe(false)
+    }
   })
 
   it('starts the next agenda from the order around the table again', () => {

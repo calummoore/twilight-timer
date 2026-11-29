@@ -110,7 +110,7 @@ export function SeatRing(props: {
           <div className="v">★ {speaker?.name}</div>
           <div className="s">
             Picks first in the strategy phase. <br />
-            Votes last, and breaks ties.
+            Breaks ties in the agenda phase.
           </div>
         </div>
         {players.map((p, i) => {

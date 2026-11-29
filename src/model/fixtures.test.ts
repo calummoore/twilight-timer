@@ -8,7 +8,7 @@ import { parseGame } from './parse'
 import { parseRoom } from './room-storage'
 import { DEFAULT_EXPANSIONS } from './settings'
 import { postGameStats } from './stats'
-import { MIN, SEC } from './test-table'
+import { MIN, SEC, tableFrom } from './test-table'
 import type { Game } from './types'
 
 /**
@@ -122,6 +122,36 @@ describe('the stored shapes of older builds', () => {
 
   it('reads a game of version 7 with its agenda clocks and its voters', () => {
     expect(agendaOf(parseGame(gameV7))).toEqual(AGENDA)
+  })
+
+  it('finishes the vote of a version 7 game with the taps of this build', () => {
+    const game = parseGame(gameV7)
+    if (!game) throw new Error('no game')
+    const t = tableFrom(game, AGENDA_AT)
+    // The older build kept no outcome kind, so the table sets it in the vote.
+    expect(t.act({ kind: 'outcomeKindSet', outcomeKind: 'forAgainst' })).toBe(
+      true,
+    )
+    for (const id of ['sam', 'wren', 'priya', 'jaz']) {
+      t.wait(5 * SEC)
+      const ballot = {
+        kind: 'votes',
+        outcome: { kind: 'for' },
+        votes: 3,
+      } as const
+      expect(t.act({ kind: 'voteCast', playerId: id, ballot })).toBe(true)
+    }
+    t.wait(10 * SEC)
+    expect(t.act({ kind: 'agendaResolved', outcome: { kind: 'for' } })).toBe(
+      true,
+    )
+    const view = t.view()
+    expect(view.view.phase).toBe('summary')
+    const agendaMs = view.entries
+      .filter((e) => e.phase === 'agenda')
+      .reduce((ms, e) => ms + e.durationMs, 0)
+    // Agenda 1 took 6:12. Agenda 2 took 2:30 before AGENDA_AT, then 0:30.
+    expect(agendaMs).toBe(6 * MIN + 12 * SEC + 2 * MIN + 30 * SEC + 30 * SEC)
   })
 
   it('reads a room of version 2 with its game and its devices', () => {

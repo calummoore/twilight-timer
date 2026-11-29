@@ -9,8 +9,16 @@ import {
   openVoting,
   other,
   player,
+  votes,
 } from './test-agenda'
-import { MIN, SEC, T0, type Table } from './test-table'
+import {
+  MIN,
+  SEC,
+  T0,
+  olderVoteTable,
+  playToAgenda,
+  type Table,
+} from './test-table'
 import type { Action } from './types'
 
 /** Seats, clockwise: Jaz, Kira, Tom, Priya, Sam, Wren. Jaz is the speaker. */
@@ -172,6 +180,38 @@ describe('the stages of an agenda', () => {
       expect(t.act({ kind: 'agendaResolved', outcome }), stage).toBe(true)
       expect(agenda(t), stage).toMatchObject({ agenda: 2, stage: 'reveal' })
     }
+  })
+
+  it('takes no vote of an older build in a new game, also in its vote', () => {
+    const t = agendaTable()
+    openVoting(t)
+    const at = T0 + 60 * MIN
+    const older: Action[] = [
+      { kind: 'voteCast', playerId: null, ballot: null, at },
+      { kind: 'agendaResolved', outcome: null, at },
+    ]
+    const actions = [...t.game.actions, ...older]
+    const n = t.game.actions.length
+    expect(foldGame({ ...t.game, actions }).rejected).toEqual([n, n + 1])
+    const game = { ...t.game, factionVoteRules: false, actions }
+    expect(foldGame(game).rejected).toEqual([])
+  })
+
+  it('plays a whole agenda with the taps of this build in an older game', () => {
+    const t = olderVoteTable()
+    playToAgenda(t)
+    openVoting(t)
+    // The order around the table: no faction rule acts in an older game.
+    for (const id of ['kira', 'tom', 'priya', 'sam', 'wren', 'jaz']) {
+      t.wait(5 * SEC)
+      expect(
+        t.act({ kind: 'voteCast', playerId: id, ballot: votes(FOR, 2) }),
+      ).toBe(true)
+    }
+    expect(agenda(t).count.leader).toEqual(FOR)
+    t.wait(10 * SEC)
+    expect(t.act({ kind: 'agendaResolved', outcome: FOR })).toBe(true)
+    expect(agenda(t)).toMatchObject({ agenda: 2, stage: 'reveal' })
   })
 
   it('takes the taps of an older build only in an older game', () => {

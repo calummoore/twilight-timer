@@ -87,7 +87,7 @@ export function SetupGamePanel(props: {
         )}
         <div className="setup-help">
           Seat order is the physical ring. The <b>speaker ★</b> picks first in
-          the strategy phase and votes last in the agenda phase.
+          the strategy phase and breaks ties in the agenda phase.
         </div>
         {cards === 2 && (
           <div className="setup-help">
