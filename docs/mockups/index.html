@@ -354,23 +354,161 @@ kbd{background:var(--panel2); border:1px solid var(--line2); border-radius:4px; 
 .tabletimer .l{font-size:11px; letter-spacing:.18em; text-transform:uppercase; color:var(--faint); margin-top:9px}
 
 /* agenda */
-.vote-row{display:grid; grid-template-columns:30px 1fr 116px 122px; gap:13px; align-items:center;
-  padding:12px 14px; border:1px solid var(--line); border-radius:11px; margin-bottom:8px; background:#0a0f16}
+/* An outcome: For, Against, a player, a name that a voter typed, or an abstain. */
+.badge{display:block; min-width:0; font-size:11px; font-weight:700; letter-spacing:.1em; text-transform:uppercase; text-align:center;
+  padding:6px 10px; border-radius:7px; background:#151e2a; color:var(--faint); white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.badge.f{background:#0d2418; color:var(--ok)} .badge.a{background:#2a1210; color:#ff8b80}
+.badge.ab{background:#1c1f26; color:#7a8798}
+.badge.pl, .badge.nm2{text-transform:none; letter-spacing:0; font-size:13.5px; font-weight:650; color:var(--txt)}
+.badge.pl{display:flex; align-items:center; justify-content:center; gap:7px; background:color-mix(in srgb,var(--pc) 16%, #0b111a)}
+.badge.pl i{width:8px; height:8px; border-radius:50%; background:var(--pc); font-style:normal; flex:none}
+.badge.nm2{background:#1a1526}
+/* One row for each voter, in voting order: the name and its mark, then the ballot and the time of the vote. On an admin
+   device, a voter who has not voted has the order controls in place of the ballot. A skipped voter sits at the end. */
+.vote-row{display:grid; grid-template-columns:30px minmax(0,1fr) 116px 40px 56px; column-gap:12px; align-items:center;
+  min-height:56px; padding:9px 14px; border:1px solid var(--line); border-radius:11px; margin-bottom:8px; background:#0a0f16}
+.ag-votes.wide .vote-row{grid-template-columns:30px minmax(0,1fr) 240px 40px 56px}
 .vote-row.now{border-color:var(--pc); background:color-mix(in srgb,var(--pc) 11%, #0a0f16)}
-.vote-row.done{opacity:.55}
-.vote-row .ord{font-size:12px; color:var(--faint); text-align:center}
+.vote-row.skip .ord, .vote-row.skip .nm, .vote-row.skip .mk, .vote-row.skip .badge{opacity:.55}
+.vote-row.skip .nm{text-decoration:line-through; text-decoration-color:var(--faint)}
+/* A player who left the game keeps the row of a ballot that they cast. The ballot still counts, so it stays legible. */
+.vote-row.left .ord, .vote-row.left .nm, .vote-row.left .mk{opacity:.55}
+.vote-row.left .nm{text-decoration:line-through; text-decoration-color:var(--faint)}
+.vote-row > *{grid-row:1}
+.vote-row .ord{grid-column:1; font-size:12px; color:var(--faint); text-align:center}
+.vote-row .who{grid-column:2; min-width:0}
 .vote-row .nm{font-size:16px; font-weight:650; display:flex; align-items:center; gap:9px}
-.vote-row .nm i{width:10px; height:10px; border-radius:50%; background:var(--pc); font-style:normal}
-.vote-row .vt{font-size:16px; font-weight:700; text-align:right}
-.vote-row .badge{font-size:11px; font-weight:700; letter-spacing:.1em; text-transform:uppercase; text-align:center;
-  padding:6px; border-radius:7px; background:#151e2a; color:var(--faint)}
-.vote-row .badge.f{background:#0d2418; color:var(--ok)} .vote-row .badge.a{background:#2a1210; color:#ff8b80}
-.vote-row .badge.ab{background:#1c1f26; color:#7a8798}
+.vote-row .nm i{width:10px; height:10px; border-radius:50%; background:var(--pc); font-style:normal; flex:none}
+.vote-row .nm .you-tag{margin-left:0}
+.vote-row .mk{font-size:11.5px; color:var(--faint); margin-top:3px; padding-left:19px}
+.vote-row .badge{grid-column:3}
+.vote-row .vv{grid-column:4; font-size:18px; font-weight:800; text-align:right}
+.vote-row .vt{grid-column:5; font-size:15px; font-weight:700; text-align:right; color:var(--dim)}
+.vote-row.now .vt{color:var(--txt)}
+/* The order controls take the ballot columns. The current voter keeps its clock beside them. */
+.vote-row .oa{grid-column:3 / -1; justify-self:end; display:flex; gap:6px}
+.vote-row.now .oa{grid-column:3 / 5}
+.vote-row.skip .oa{grid-column:4 / -1}
+.vote-row .oa .mini{margin:0; padding:6px 9px}
+/* An admin device changes a ballot until Resolve: the whole row is the button, and it opens the ballot in the row. */
+button.vote-row{width:100%; font-family:var(--f); color:inherit; text-align:left; cursor:pointer}
+button.vote-row:hover, button.vote-row:focus-visible{border-color:#3d5168; background:var(--panel2); outline:none}
+.vote-row.editing{border-color:#33566b; background:#0c1721}
+.vote-row .bedit{grid-column:2 / -1; grid-row:2; margin-top:12px; display:flex; flex-wrap:wrap; align-items:flex-end; gap:10px}
+.bedit .ballot{flex:1 1 300px}
+.bedit .bbtns{display:flex; gap:6px; margin-left:auto}
+.bedit .bbtns .mini{margin:0; padding:9px 15px; font-size:12.5px}
 .agenda-card{background:linear-gradient(180deg,#171122,#0b0810); border:1px solid #3a2b52; border-radius:13px;
   padding:19px 22px; margin-bottom:16px}
 .agenda-card .k{font-size:10.5px; letter-spacing:.18em; text-transform:uppercase; color:#b58bef}
-.agenda-card h4{font-size:23px; font-weight:700; margin-top:6px}
-.agenda-card p{font-size:13px; color:var(--dim); margin-top:7px; line-height:1.5}
+.agenda-card h4{font-size:23px; font-weight:700; margin-top:12px}
+.agenda-card p{font-size:13px; color:var(--dim); margin-top:5px; line-height:1.5}
+/* the agenda card: the number, Replace agenda, the five stages, and the outcome kind */
+.ag-head{display:flex; flex-wrap:wrap; align-items:center; gap:8px 12px; min-height:30px}
+.ag-acts{display:flex; gap:8px; margin-left:auto}
+.ag-acts .ibtn{padding:6px 11px}
+.ag-steps{display:flex; gap:3px; margin-top:12px; padding:3px; border:1px solid #2a2140; border-radius:9px; background:#0f0b16}
+.ag-steps span{flex:1 1 auto; font-size:10.5px; letter-spacing:.08em; text-transform:uppercase; color:#6f6585; text-align:center;
+  padding:6px 8px; border-radius:6px; white-space:nowrap}
+.ag-steps span.done{color:#a48fcf}
+.ag-steps span.done::before{content:"✓ "}
+.ag-steps span.on{background:#b58bef; color:#1b1029; font-weight:800}
+.ag-steps span.skip{color:#4a4260; text-decoration:line-through}
+.agenda-card .ag-text{margin-top:12px}
+.ag-text b{color:var(--txt)}
+.ag-kind{display:flex; align-items:center; gap:10px; margin-top:12px; padding-top:12px; border-top:1px solid #2a2140; font-size:15px}
+.ag-kind .lbl{font-size:10.5px; letter-spacing:.16em; text-transform:uppercase; color:#8a7aa8}
+.ag-kind b{font-weight:700}
+.ag-kind .mini{margin-left:auto}
+/* the discussion clock: it runs from Reveal to Open voting against one limit, and stays as one line after it */
+.ag-disc{--pc:var(--accent)}
+.ag-disc .tabletimer{padding:20px 0 12px}
+.ag-lim{padding:0 20px 16px}
+.ag-lim .limitbar{margin-top:0}
+.ag-disc.over .limitbar i{background:var(--danger)}
+.ag-disc.done{display:flex; align-items:baseline; flex-wrap:wrap; column-gap:12px; row-gap:2px; padding:13px 18px}
+.ag-disc.done .l{font-size:11px; letter-spacing:.17em; text-transform:uppercase; color:var(--dim); font-weight:600}
+.ag-disc.done b{font-size:19px; font-weight:750}
+.ag-disc.done .s{margin-left:auto; font-size:12px; color:var(--faint)}
+/* Reveal: the outcome kinds on the card */
+.ag-kinds{display:grid; gap:9px; padding:14px}
+.kind{display:flex; flex-direction:column; align-items:flex-start; gap:4px; padding:14px 17px; border:1px solid #3a2b52; border-radius:11px;
+  background:#120d1b; color:var(--txt); font-family:var(--f); text-align:left; cursor:pointer}
+.kind:hover{border-color:#5a4681; background:#171122}
+.kind b{font-size:19px; font-weight:750}
+.kind span{font-size:12.5px; color:var(--dim)}
+.kind:disabled{opacity:.4; cursor:default}
+/* Voting: the current voter, the clock of the vote, and the ballot */
+.vn-top{display:flex; align-items:center; gap:12px}
+.vn-top .t{margin-left:auto; line-height:1}
+.ballot{display:flex; flex-direction:column; gap:10px}
+.bopts{display:grid; grid-template-columns:1fr 1fr; gap:8px}
+.bopts.players{grid-template-columns:repeat(3, minmax(0,1fr))}
+.bopts.names{grid-template-columns:minmax(0,1fr)}
+.bopt{min-width:0; padding:13px 10px; border:1px solid var(--line2); border-radius:10px; background:#0b111a; color:var(--txt);
+  font-family:var(--f); font-size:17px; font-weight:750; cursor:pointer; text-align:center}
+.bopt:hover{border-color:#3d5168}
+.bopt.f.on{background:#0d2418; border-color:#2a7a4a; color:var(--ok); box-shadow:0 0 0 1px #2a7a4a}
+.bopt.a.on{background:#2a1210; border-color:#8a3a33; color:#ff8b80; box-shadow:0 0 0 1px #8a3a33}
+.bopt.pl{display:flex; align-items:center; justify-content:center; gap:7px; font-size:15px}
+.bopt.pl i{width:9px; height:9px; border-radius:50%; background:var(--pc); font-style:normal; flex:none}
+.bopt.pl.on{background:color-mix(in srgb,var(--pc) 16%, #0b111a); border-color:color-mix(in srgb,var(--pc) 60%, transparent);
+  box-shadow:0 0 0 1px color-mix(in srgb,var(--pc) 60%, transparent)}
+.bopt.nm{display:flex; align-items:center; gap:10px; font-size:15px; font-weight:650; text-align:left}
+.bopt.nm .n{margin-left:auto; color:var(--faint); font-weight:700}
+.bopt.nm.on{background:#171122; border-color:#7a5fb0; box-shadow:0 0 0 1px #7a5fb0}
+.bopt.ab{flex:none; font-size:14px; padding:11px 16px; color:var(--dim)}
+.bopt.ab.on{background:#1c1f26; border-color:#5d6c7e; color:var(--txt); box-shadow:0 0 0 1px #5d6c7e}
+.fld.bnew{color:var(--faint)}
+.bvotes{display:flex; align-items:center; gap:10px}
+.bvotes .lbl{font-size:10.5px; letter-spacing:.16em; text-transform:uppercase; color:var(--faint)}
+.bvotes .stepper{flex:1; min-width:130px}
+.bvotes .stepper b{font-size:22px; padding:7px 0}
+.bvotes .stepper i{width:46px; font-size:19px; padding:10px 0}
+.stepper.off{opacity:.4}
+/* a seated device after its own vote: its ballot, which only an admin device changes now */
+.mine{display:flex; flex-wrap:wrap; align-items:center; gap:6px 10px; padding:12px 14px; border:1px solid var(--line2);
+  border-radius:11px; background:#0b111a}
+.mine .lbl{flex-basis:100%; font-size:10.5px; letter-spacing:.16em; text-transform:uppercase; color:var(--faint)}
+.mine b{font-size:16px; font-weight:700}
+.mine .s{flex-basis:100%; font-size:12.5px; color:var(--dim)}
+/* the count: the total of each outcome, the leader, the abstains, and the voters still to vote */
+.tally{padding:6px 18px}
+.tl{display:flex; align-items:center; gap:10px; padding:9px 0; border-bottom:1px solid var(--line)}
+.tl:last-child{border-bottom:none}
+.tl .badge{max-width:65%}
+.tl b{margin-left:auto; font-size:26px; font-weight:800; letter-spacing:-.02em}
+.rtag{flex:none; font-size:9.5px; letter-spacing:.12em; text-transform:uppercase; font-weight:800; padding:2px 7px; border-radius:20px}
+.rtag.lead{background:var(--accent); color:#04211f}
+.rtag.tie{background:#3a2a0e; color:var(--warn)}
+.tally-f{display:flex; flex-wrap:wrap; gap:4px 18px; padding:11px 18px 13px; border-top:1px solid var(--line); font-size:12px; color:var(--faint)}
+.tally-f b{color:var(--txt); font-weight:700; margin-left:5px}
+/* Resolve: the count and the choice in one list, then Vote again, the ready line, and Resolve */
+.out-b{padding:14px 16px 16px; display:flex; flex-direction:column; gap:10px}
+.rs-say{font-size:13.5px; color:var(--dim); line-height:1.5}
+.rs-say b{color:var(--txt)}
+.rs-list{display:grid; gap:7px}
+.rs-list.players{grid-template-columns:repeat(3, minmax(0,1fr))}
+.rsopt{display:flex; align-items:center; gap:10px; min-width:0; padding:9px 12px; border:1px solid var(--line2); border-radius:10px;
+  background:#0b111a; color:var(--txt); font-family:var(--f); font-size:14.5px; font-weight:650; cursor:pointer; text-align:left}
+.rsopt:hover{border-color:#3d5168}
+.rsopt .badge{flex:0 1 auto}
+.rsopt b{margin-left:auto; font-size:20px; font-weight:800}
+.rsopt.on{border-color:var(--accent); background:#0b1c1f; box-shadow:0 0 0 1px var(--accent)}
+.rsopt.none{justify-content:center; color:var(--dim); padding:12px}
+.rsopt.none.on{color:var(--txt)}
+.rsopt.pl{justify-content:center; padding:12px 8px}
+.rsopt.pl i{width:9px; height:9px; border-radius:50%; background:var(--pc); font-style:normal; flex:none}
+.rsopt.pl .n{overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.rsopt.pl.on{border-color:color-mix(in srgb,var(--pc) 70%, transparent); background:color-mix(in srgb,var(--pc) 16%, #0b111a);
+  box-shadow:0 0 0 1px color-mix(in srgb,var(--pc) 70%, transparent)}
+.rsopt:disabled{cursor:default}
+.out-f{font-size:12px; color:var(--faint)}
+.out-f b{color:var(--txt); margin-left:5px}
+.ag-ready{display:flex; flex-direction:column; gap:3px; padding:11px 14px; border:1px solid #2a5c3d; border-radius:11px; background:#0a1a12}
+.ag-ready b{font-size:12.5px; letter-spacing:.12em; text-transform:uppercase; color:var(--ok)}
+.ag-ready span{font-size:12.5px; color:var(--dim); line-height:1.45}
+.out-b .big{margin-bottom:8px}
 
 /* charts */
 .bars{display:grid; gap:13px}
@@ -782,11 +920,12 @@ kbd{background:var(--panel2); border:1px solid var(--line2); border-radius:4px; 
   .setup-grid{grid-template-columns:1fr; height:auto}
   .status .side, .agenda .col{display:contents}
   .status .timer{order:-1}
+  /* The agenda card, the discussion clock, the panel of the stage, and the count come first. The count follows the
+     panel of the stage, because the two share an order. The voting order comes last. */
   .agenda .ag-card{order:-3}
   .agenda .ag-disc{order:-2}
   .agenda .ag-now{order:-1}
-  .agenda .ag-tally{order:1}
-  .agenda .ag-resolve{order:2}
+  .agenda .ag-tally{order:-1}
   .join-grid{grid-template-columns:1fr; padding:0 24px; gap:24px}
 }
 
@@ -947,10 +1086,50 @@ kbd{background:var(--panel2); border:1px solid var(--line2); border-radius:4px; 
   .agenda-card p{font-size:12.5px}
   .voter-now{padding:14px; gap:10px}
   .voter-now .t{font-size:48px}
-  .vote-row{grid-template-columns:24px 1fr 80px 50px; gap:9px; padding:10px 11px; margin-bottom:6px}
-  .vote-row .nm{font-size:15px}
-  .vote-row .vt{font-size:14.5px}
-  .vote-row .badge{font-size:10px; padding:5px 4px}
+  /* the five stages become five thin bars, and the title of the card names the stage */
+  .ag-steps{gap:3px; margin-top:10px; padding:0; border:none; background:none}
+  .ag-steps span{height:4px; padding:0; font-size:0; border-radius:2px; background:#2a2140}
+  .ag-steps span.done{background:#6b54a0}
+  .ag-steps span.done::before{content:none}
+  .ag-steps span.on{background:#b58bef}
+  .agenda-card h4{margin-top:10px}
+  .ag-acts .ibtn{padding:7px 10px}
+  .ag-kind{font-size:14px}
+  .ag-disc .tabletimer{padding:14px 0 8px}
+  .ag-lim{padding:0 14px 12px}
+  .ag-disc.done{padding:11px 14px}
+  .ag-kinds{padding:12px; gap:8px}
+  .kind{padding:11px 14px}
+  .kind b{font-size:17px}
+  /* a voter row: the name and the ballot on the first line, the mark on a line of its own, then the order controls */
+  .vote-row{grid-template-columns:24px minmax(0,1fr) 78px 22px 40px; column-gap:8px; padding:8px 11px; margin-bottom:6px; min-height:50px}
+  .ag-votes.wide .vote-row{grid-template-columns:24px minmax(0,1fr) 22px 40px}
+  .vote-row .who{display:contents}
+  .vote-row .nm{grid-column:2; grid-row:1; min-width:0; font-size:15px}
+  .vote-row .mk{grid-column:2 / -1; grid-row:2; font-size:11px; margin-top:2px}
+  .vote-row .vv{font-size:16px}
+  .vote-row .vt{font-size:13.5px}
+  .vote-row .badge{font-size:9.5px; letter-spacing:.06em; padding:5px 3px}
+  .vote-row .oa, .vote-row.now .oa, .vote-row.skip .oa{grid-column:2 / -1; grid-row:3; justify-self:start; flex-wrap:wrap; margin-top:7px}
+  .vote-row .oa .mini{padding:7px 10px}
+  /* an Elect Other agenda: a name can be long, so the ballot goes under the name */
+  .ag-votes.wide .vote-row .badge{grid-column:2 / -1; grid-row:3; justify-self:start; max-width:100%; margin-top:6px; font-size:12.5px;
+    letter-spacing:0; padding:4px 9px}
+  .ag-votes.wide .vote-row .vv{grid-column:3}
+  .ag-votes.wide .vote-row .vt{grid-column:4}
+  .vote-row .bedit{grid-column:1 / -1; grid-row:4}
+  .bedit .bbtns{flex-basis:100%; justify-content:flex-end}
+  .voter-now .big{font-size:17px; padding:16px 12px}
+  .out-b .big{font-size:19px; padding:17px 12px}
+  .rsopt .badge, .tl .badge{white-space:normal; text-align:left}
+  .bopt{font-size:16px; padding:12px 8px}
+  .bopt.pl{font-size:14.5px}
+  .bvotes .stepper i{width:44px}
+  .tally{padding:4px 14px}
+  .tl b{font-size:22px}
+  .tally-f{padding:10px 14px 12px}
+  .out-b{padding:12px}
+  .rsopt.pl{padding:11px 6px; gap:6px; font-size:14px}
 
   /* round summary and post-game stats */
   .stat-grid, .stat-grid.five{grid-template-columns:1fr 1fr; gap:9px}
@@ -1103,7 +1282,7 @@ kbd{background:var(--panel2); border:1px solid var(--line2); border-radius:4px; 
 const P = {
   jaz  :{name:'Jaz',   c:'blue',   f:'Federation of Sol',  seat:1, speaker:true},
   kira :{name:'Kira',  c:'red',    f:'Embers of Muaat',    seat:2},
-  tom  :{name:'Tom',   c:'green',  f:'Arborec',            seat:3},
+  tom  :{name:'Tom',   c:'green',  f:'Nekro Virus',        seat:3},
   priya:{name:'Priya', c:'yellow', f:'Emirates of Hacan',  seat:4},
   sam  :{name:'Sam',   c:'purple', f:'Naalu Collective',   seat:5},
   wren :{name:'Wren',  c:'orange', f:'Argent Flight',      seat:6},
@@ -1872,7 +2051,7 @@ const statusScreen = (me=TABLE) => `<div class="space"></div><div class="lay">
   </div></div>`;
 
 S.status = {t:'Status Phase', note:
- `A whole-table timer rather than a per-player one — the status phase is procedural and mostly simultaneous. The seven steps are a checklist because they're the ones groups reliably forget (usually "remove command tokens"), and ticking them gives the timer something honest to measure. Whether the round ends here or continues into the agenda phase depends on the Custodians token, which the table marks here once it is removed.`,
+ `A whole-table timer rather than a per-player one — the status phase is procedural and mostly simultaneous. The seven steps are a checklist because they're the ones groups reliably forget (usually "remove command tokens"), and ticking them gives the timer something honest to measure. Whether the round ends here or continues into the agenda phase depends on the Custodians token, which the table marks here once it is removed. <b>Begin agenda phase</b> then opens agenda 1 in its Reveal stage.`,
  mnote:
  `The table clock moves to the top. The steps follow, then the round so far, the Custodians switch, and the button.`,
  h:statusScreen()};
@@ -1884,77 +2063,276 @@ S.statusSeated = {t:'Status Phase — Seated Device', note:
  h:statusScreen(SEATED)};
 
 /* ── 9. Agenda phase ── */
-// clockwise starting left of the speaker; speaker (Jaz) votes last and breaks ties
-const VOTES = [
-  {id:'kira',  st:'done', took:42},
-  {id:'tom',   st:'done', took:15},
-  {id:'priya', st:'done', took:62},
-  {id:'sam',   st:'now'},
-  {id:'wren',  st:''},
-  {id:'jaz',   st:'', spk:1},
-];
-// `me` is the device. A seated device casts only its own vote. Open voting and Resolve are table taps. `tally` draws
-// the running tally, which is not built yet.
-const agendaScreen = (me=TABLE, tally=true) => { const mine = me.admin || me.seat==='sam', adm = me.admin?'':' disabled';
-  return `<div class="space"></div><div class="lay">
-  ${topBar('age', '', me)}
-  <div class="content split agenda" style="--side:430px">
-    <div class="col">
-      <div class="agenda-card ag-card">
-        <div class="k">Agenda 1 of 2</div>
-        <h4>Voting</h4>
-        <p>Read the agenda aloud, discuss it, then vote from the speaker’s left.</p>
-        <p class="later" style="margin-top:12px"><b style="color:var(--txt)">Anti-Intellectual Revolution</b> · For: after a player
-          researches a technology, they must destroy one non-fighter ship. Against: each player exhausts one planet per
-          technology owned.${LATER}</p>
-      </div>
-      <div class="pnl grow ag-votes" style="display:flex;flex-direction:column">
-        <div class="pnl-h">Voting · from the speaker’s left, speaker last <span class="pnl-note">3 of 6 voted</span></div>
-        <div class="scroll" style="padding:14px">
-          ${VOTES.map((v,i)=>`<div class="vote-row ${v.st}" style="${col(v.id)}">
-            <div class="ord num">${i+1}${v.spk?' ★':''}</div>
-            <div class="nm"><i></i>${P[v.id].name}</div>
-            <div class="badge ${v.st==='done'?'f':''}">${v.st==='done'?'Voted':v.st==='now'?'Voting…':'Waiting'}</div>
-            <div class="vt num">${v.took?fmt(v.took):(v.st==='now'?'<span data-clock="down" data-t="38" data-limit="60">0:38</span>':'—')}</div>
-          </div>`).join('')}
-        </div>
-      </div>
-    </div>
-    <div class="col side">
-      <div class="pnl ag-disc"><div class="tabletimer" style="padding:22px 0 18px">
-        <div class="t num md clock-over">4:26</div>
-        <div class="l">Discussion · limit 4:00<span style="color:var(--danger)"> · over by 0:26</span></div></div></div>
-      <div class="pnl grow ag-now">
-        <div class="pnl-h">Now voting</div>
-        <div class="voter-now" style="${col('sam')}">
-          <div class="who"><i></i>Sam</div>
-          <div class="t num" data-clock="down" data-t="38" data-limit="60">0:38</div>
-          <button class="big small"${mine?'':' disabled'}>${mine?'':'<span class="k">Sam’s vote</span>'}VOTE CAST — NEXT PLAYER</button>
-        </div>
-      </div>
-      ${tally?`<div class="pnl later ag-tally">
-        <div class="pnl-h">Running tally${LATER}</div>
-        <div style="padding:16px 18px">
-          <div class="kv"><span>For</span><b class="num" style="color:var(--ok);font-size:19px">27</b></div>
-          <div class="kv"><span>Against</span><b class="num" style="color:#ff8b80;font-size:19px">8</b></div>
-          <div class="kv" style="border:none"><span>Not yet cast</span><b class="num" style="color:var(--faint)">3 players</b></div>
-        </div>
-      </div>`:''}
-      <button class="big md ag-resolve"${adm}>${me.admin?'':'<span class="k">Waiting for the table</span>'}RESOLVE → AGENDA 2</button>
-    </div>
+// Each agenda goes through five stages. Reveal, Discuss, and Riders and cards share one discussion clock, which stops
+// when voting opens. Resolve is open from every stage, for an agenda that has no vote.
+const AG_STAGES = [['reveal','Reveal'], ['discuss','Discuss'], ['riders','Riders and cards'], ['voting','Voting'], ['resolve','Resolve']];
+const PRE_VOTE = ['reveal','discuss','riders'];
+const AG_TEXT = {
+  reveal:  'The speaker reads the agenda aloud, with every outcome.',
+  discuss: 'The players negotiate and make deals.',
+  riders:  'The last call for riders and other cards before the first vote.',
+  voting:  'Each player votes in turn: an outcome and a number of votes, or abstain.',
+  resolve: 'Confirm the outcome. Then resolve the card at the table.',
+};
+// The outcome kinds that the table taps in Reveal. The kind can change until voting opens.
+const KINDS = [['fa','For / Against','The card has a For and an Against'], ['player','Elect Player','Any player in the game'],
+  ['other','Elect Other','A planet, a law, or an objective']];
+// The marks in the voting order: the two faction rules, and the order controls of an admin device, for one agenda.
+const MARKS = {argent:'Argent Flight · votes first', nekro:'Nekro Virus · does not vote',
+  next:'Votes next on this agenda', last:'Votes last on this agenda', skip:'Skipped on this agenda', left:'Left the game'};
+// The "Agenda discussion" limit in Settings.
+const AG_LIMIT = 240;
+
+// An outcome as the screen shows it: For or Against, a player, or a name that a voter typed.
+const outcome = (kind, o) => kind==='fa' ? `<span class="badge ${o==='For'?'f':'a'}">${o}</span>`
+  : kind==='player' ? `<span class="badge pl" style="${col(o)}"><i></i>${P[o].name}</span>`
+  : `<span class="badge nm2">${o}</span>`;
+const ABSTAIN = '<span class="badge ab">Abstain</span>';
+const outName = (kind, o) => kind==='player' ? P[o].name : o;
+// The players in the game, in seat order. `gone` lists the players who left the game.
+const inGame = a => SEATS.filter(id=>!a.gone?.includes(id));
+// The count: the total of each outcome, highest first, with For and Against always in it. A tie gives no leader.
+const agCount = a => {
+  const t = new Map(a.kind==='fa' ? [['For',0],['Against',0]] : []);
+  a.rows.forEach(r=>{ if(r.b && !r.b.ab) t.set(r.b.o, (t.get(r.b.o)||0) + r.b.n); });
+  const list = [...t].sort((x,y)=>y[1]-x[1]), top = list[0]?.[1] || 0;
+  const tie = top>0 && list.filter(x=>x[1]===top).length>1;
+  return {list, top, tie, lead: top>0 && !tie ? list[0][0] : null,
+    abst: a.rows.filter(r=>r.b?.ab).length, left: a.rows.filter(r=>r.st==='wait' || r.st==='now').length};
+};
+
+// The agenda card: the number, Replace agenda, the five stages, and the outcome kind once the table tapped it.
+// Replace agenda and Resolve now act on the whole agenda. Resolve now goes to Resolve, where the table picks the outcome.
+const agCard = (a, me) => { const pre = PRE_VOTE.includes(a.stage), at = AG_STAGES.findIndex(s=>s[0]===a.stage), dis = me.admin?'':' disabled';
+  const kind = KINDS.find(k=>k[0]===a.kind);
+  return `<div class="agenda-card ag-card">
+    <div class="ag-head"><div class="k">Agenda ${a.agenda} of 2${a.vote>1?` · Vote ${a.vote}`:''}</div>
+      ${a.stage==='resolve'?'':`<div class="ag-acts">${pre?`<button class="ibtn"${dis}>Replace agenda</button>`:''}<button class="ibtn"${dis}>Resolve now</button></div>`}</div>
+    <div class="ag-steps">${AG_STAGES.map(([k,l],i)=>
+      `<span class="${i===at?'on':a.skipped?.includes(k)?'skip':i<at?'done':''}">${l}</span>`).join('')}</div>
+    <h4>${AG_STAGES[at][1]}</h4>
+    <p>${AG_TEXT[a.stage]}</p>
+    ${a.text?`<p class="later ag-text">${a.text}${LATER}</p>`:''}
+    ${kind?`<div class="ag-kind"><span class="lbl">Outcomes</span><b>${kind[1]}</b>${pre&&me.admin?'<button class="mini">Change</button>':''}</div>`:''}
+  </div>`; };
+
+// The discussion clock runs from Reveal to Open voting. After it, the clock stays as one line.
+const agDisc = a => { const t = a.disc, over = t>AG_LIMIT, lim = fmtL(AG_LIMIT);
+  if (!PRE_VOTE.includes(a.stage)) return `<div class="pnl ag-disc done"><span class="l">Discussion</span>
+    <b class="num ${over?'clock-over':''}">${fmt(t)}</b><span class="s">${over?`Over the ${lim} limit by ${fmt(t-AG_LIMIT)}`:`Limit ${lim}`}</span></div>`;
+  return `<div class="pnl ag-disc ${over?'over':''}">
+    <div class="tabletimer"><div class="t num md ${over?'over':''}" data-clock="up" data-t="${t}" data-limit="${AG_LIMIT}" data-bar="agb">${fmt(t)}</div>
+      <div class="l">Discussion · limit ${lim}</div></div>
+    <div class="ag-lim"><div class="limitbar"><i id="agb" style="width:${Math.min(t/AG_LIMIT,1)*100}%"></i></div>
+      <div class="limitrow"><span>Until voting opens</span><span data-rem="agb">${over?`over by ${fmt(t-AG_LIMIT)}`:`${fmt(AG_LIMIT-t)} remaining`}</span></div></div>
+  </div>`; };
+
+// The ballot: an outcome and a number of votes, or Abstain. The outcomes follow the kind that the table tapped. On Elect
+// Other, the names that are already in a ballot come first, with their votes, and a new name goes in the field.
+const ballotPicks = (a, sel) => {
+  if (a.kind==='fa') return `<div class="bopts">${['For','Against'].map(o=>
+    `<button class="bopt ${o==='For'?'f':'a'} ${sel===o?'on':''}">${o}</button>`).join('')}</div>`;
+  if (a.kind==='player') return `<div class="bopts players">${inGame(a).map(id=>
+    `<button class="bopt pl ${sel===id?'on':''}" style="${col(id)}"><i></i>${P[id].name}</button>`).join('')}</div>`;
+  return `<div class="bopts names">${agCount(a).list.map(([o,n])=>
+    `<button class="bopt nm ${sel===o?'on':''}"><span>${o}</span><span class="n num">${n}</span></button>`).join('')}
+    <div class="fld bnew">Type a new name</div></div>`;
+};
+const ballotEntry = (a, b) => `<div class="ballot">${ballotPicks(a, b.ab?null:b.o)}
+  <div class="bvotes"><span class="lbl">Votes</span>
+    <div class="stepper ${b.ab?'off':''}"><i>−</i><b class="num">${b.ab?'–':b.n}</b><i>+</i></div>
+    <button class="bopt ab ${b.ab?'on':''}">Abstain</button></div></div>`;
+
+// One voter. `n` is the place in the order, or 0 for a skipped voter. An admin device has the order controls on a voter
+// who has not voted, and changes a ballot with a tap on its row, until Resolve.
+const agRow = (a, r, n, me) => {
+  const d = P[r.id], vote = !PRE_VOTE.includes(a.stage), ctl = me.admin && a.stage!=='resolve' && r.st!=='done';
+  const ord = `<div class="ord num">${n||'–'}${d.speaker&&!r.left?' ★':''}</div>`;
+  const who = `<div class="who"><div class="nm"><i></i>${d.name}${me.seat===r.id?'<span class="you-tag">You</span>':''}</div>${
+    r.mark?`<div class="mk">${MARKS[r.mark]}</div>`:''}</div>`;
+  const cells = r.st==='done' ? `${r.b.ab?ABSTAIN:outcome(a.kind, r.b.o)}${r.b.ab?'':`<b class="vv num">${r.b.n}</b>`}<span class="vt num">${fmt(r.took)}</span>`
+    : r.st==='now' ? `${ctl?'':'<span class="badge">Voting…</span>'}<span class="vt num" data-clock="down" data-t="${a.now.t}" data-limit="60">${fmt(a.now.t)}</span>`
+    : r.st==='skip' ? '<span class="badge">Skipped</span>'
+    : a.stage==='resolve' ? '<span class="badge">No ballot</span>'
+    : vote && !ctl ? '<span class="badge">Waiting</span>' : '';
+  const oa = !ctl ? '' : `<div class="oa">${r.st==='skip' ? '<button class="mini">Add back</button>'
+    : `${r.st==='now'?'':'<button class="mini">Votes next</button>'}<button class="mini">Votes last</button><button class="mini">Skip</button>`}</div>`;
+  const edit = a.edit?.id===r.id ? `<div class="bedit">${ballotEntry(a, a.edit)}
+      <div class="bbtns"><button class="mini">Cancel</button><button class="mini dn">Save</button></div></div>` : '';
+  const cls = `vote-row ${r.st} ${r.left?'left':''} ${edit?'editing':''}`;
+  return me.admin && vote && r.st!=='skip' && (r.st==='done' || a.stage==='resolve') && !edit
+    ? `<button class="${cls}" style="${col(r.id)}">${ord}${who}${cells}</button>`
+    : `<div class="${cls}" style="${col(r.id)}">${ord}${who}${cells}${oa}${edit}</div>`;
+};
+// The voting order. A skipped voter has no place in it and sits at the end. A player who left the game keeps the row of a
+// ballot that they cast, with no place in the order.
+const agOrder = (a, me) => { const vote = !PRE_VOTE.includes(a.stage), wide = a.kind==='other';
+  const voters = a.rows.filter(r=>r.st!=='skip'), skipped = a.rows.length - voters.length;
+  const note = me.admin && vote ? 'Tap a row to change its ballot'
+    : vote ? `${voters.filter(r=>r.st==='done').length} of ${voters.length} voted`
+    : `${voters.length} voters${skipped?` · ${skipped} skipped`:''}`;
+  let n = 0;
+  return `<div class="pnl grow ag-votes ${wide?'wide':''}" style="display:flex;flex-direction:column">
+    <div class="pnl-h">Voting order <span class="pnl-note">${note}</span></div>
+    <div class="scroll" style="padding:14px">${a.rows.map(r=>agRow(a, r, r.st==='skip'||r.left?0:++n, me)).join('')}</div>
+  </div>`; };
+
+// Before the vote: the outcome kinds in Reveal, then one table tap that moves the agenda on.
+const agNext = (a, me) => { const adm = me.admin?'':' disabled', wait = me.admin?'':'<span class="k">Waiting for the table</span>';
+  if (a.stage==='reveal') return `<div class="pnl ag-now"><div class="pnl-h">Outcomes on the card</div>
+    <div class="ag-kinds">${KINDS.map(([,l,s])=>`<button class="kind"${adm}><b>${l}</b><span>${s}</span></button>`).join('')}</div></div>`;
+  const [h, s, b] = a.stage==='discuss'
+    ? ['Discussion', 'Tap when the deals are done.', 'RIDERS AND CARDS ▸']
+    : ['Last call', 'Open voting when nobody plays another card.', 'OPEN VOTING'];
+  return `<div class="pnl ag-now"><div class="pnl-h">${h}</div>
+    <div class="voter-now"><div class="ds">${s}</div><button class="big small"${adm}>${wait}${b}</button></div></div>`; };
+
+// The current voter. The ballot entry shows on an admin device, and on the seated device of the voter. After its own
+// vote, a seated device shows its ballot, which only an admin device changes.
+const agVoter = (a, me) => { const v = a.now, mine = me.admin || me.seat===v.id;
+  const voters = a.rows.filter(r=>r.st!=='skip'), at = voters.findIndex(r=>r.st==='now') + 1;
+  const own = !mine && a.rows.find(r=>r.id===me.seat && r.st==='done');
+  return `<div class="pnl ag-now"><div class="pnl-h">${me.seat===v.id?'Your vote':'Now voting'} <span class="pnl-note">${at} of ${voters.length}</span></div>
+    <div class="voter-now" style="${col(v.id)}">
+      <div class="vn-top"><div class="who"><i></i>${P[v.id].name}</div>
+        <div class="t num" data-clock="down" data-t="${v.t}" data-limit="60">${fmt(v.t)}</div></div>
+      ${mine ? ballotEntry(a, v) : ''}
+      ${own ? `<div class="mine"><span class="lbl">Your ballot</span>${own.b.ab?ABSTAIN:outcome(a.kind, own.b.o)}${own.b.ab?'':`<b class="num">${own.b.n} votes</b>`}
+        <span class="s">An admin device can still change it.</span></div>` : ''}
+      <button class="big small"${mine?'':' disabled'}>${mine?'':`<span class="k">${P[v.id].name}’s vote</span>`}VOTE CAST — NEXT PLAYER</button>
+    </div></div>`; };
+// The running count, on every device.
+const agTally = a => { const c = agCount(a);
+  return `<div class="pnl ag-tally"><div class="pnl-h">Count</div>
+    <div class="tally">${c.list.length ? c.list.map(([o,n])=>`<div class="tl">${outcome(a.kind, o)}${
+      o===c.lead?'<span class="rtag lead">Leads</span>':c.tie&&n===c.top?'<span class="rtag tie">Tied</span>':''}<b class="num">${n}</b></div>`).join('')
+      : '<div class="tl" style="color:var(--faint)">No votes yet</div>'}</div>
+    <div class="tally-f"><span>Abstained<b class="num">${c.abst}</b></span><span>Still to vote<b class="num">${c.left}</b></span></div>
+  </div>`; };
+
+// Resolve: the count and the choice in one list. The leader is the suggestion. On a tie or with no votes, the table taps
+// the speaker's choice. Any outcome stays open, and so does "Discarded, no outcome".
+const agOutcome = (a, me) => { const c = agCount(a), adm = me.admin?'':' disabled', total = new Map(c.list), last = a.agenda===2;
+  const say = c.lead ? `<b>${outName(a.kind, c.lead)} leads</b> with ${c.top} votes to ${c.list[1]?.[1] ?? 0}. Resolve confirms it, or tap another outcome.`
+    : c.tie ? `<b>Tie at ${c.top} votes.</b> ${P.jaz.name}, the speaker, chooses.`
+    : '<b>No votes.</b> Tap the speaker’s choice, or the outcome that a card sets.';
+  const opts = a.kind==='fa' ? ['For','Against'] : a.kind==='player' ? inGame(a) : c.list.map(x=>x[0]);
+  const tag = o => o===c.lead ? '<span class="rtag lead">Suggested</span>' : c.tie && total.get(o)===c.top ? '<span class="rtag tie">Tied</span>' : '';
+  const item = o => a.kind==='player'
+    ? `<button class="rsopt pl ${a.out===o?'on':''}" style="${col(o)}"${adm}><i></i><span class="n">${P[o].name}</span>${total.get(o)?`<b class="num">${total.get(o)}</b>`:''}</button>`
+    : `<button class="rsopt ${a.out===o?'on':''}"${adm}>${outcome(a.kind, o)}${tag(o)}<b class="num">${total.get(o) ?? 0}</b></button>`;
+  return `<div class="pnl ag-now ag-out"><div class="pnl-h">Outcome</div><div class="out-b">
+    <div class="rs-say">${say}</div>
+    <div class="rs-list ${a.kind==='player'?'players':''}">${opts.map(item).join('')}</div>
+    ${a.kind==='other'?'<div class="fld bnew">Type a new name</div>':''}
+    <button class="rsopt none ${a.out==='none'?'on':''}"${adm}>Discarded, no outcome</button>
+    ${c.top||c.abst?`<div class="out-f">Abstained<b class="num">${c.abst}</b></div>`:''}
+    ${a.kind==='other'?`<button class="sec"${adm}><span class="k">Miscount Disclosed</span>Vote again on ${outName(a.kind, a.out)}</button>`:''}
+    ${last?'<div class="ag-ready"><b>Ready your planets</b><span>Every player readies their planets. Then the round ends.</span></div>':''}
+    <button class="big md"${adm}>${me.admin?'':'<span class="k">Waiting for the table</span>'}RESOLVE → ${last?'END ROUND':'AGENDA 2'}</button>
   </div></div>`; };
 
-S.agenda = {t:'Agenda Phase', note:
- `Two timers, because the agenda phase has two distinct failure modes. The <b>discussion timer</b> is table-wide and covers the open negotiation before voting; it stops when voting opens. Then voting runs with a <b>per-player timer</b>, which is where the phase usually haemorrhages time — one player agonising over an influence count while five people wait. Voting starts to the <b>speaker's left and ends with the speaker</b>, who breaks ties — so this order is derived from the seating ring, not from initiative, and it is not the same order as the strategy phase. The agenda text and the running tally are marked <b>Later</b>.`,
- mnote:
- `The clocks move to the top: the discussion time first, then the current voter with Vote Cast. The voting order follows, then Resolve.`,
- h:agendaScreen()};
+// `a` is one agenda in one stage. `me` is the device: a seated device enters only its own ballot, on its own vote, and
+// every other tap of the agenda belongs to admin devices.
+const agendaScreen = (a, me=TABLE) => `<div class="space"></div><div class="lay">
+  ${topBar('age', '', me)}
+  <div class="content split agenda" style="--side:430px">
+    <div class="col">${agCard(a, me)}${agOrder(a, me)}</div>
+    <div class="col side">${agDisc(a)}${
+      a.stage==='voting' ? agVoter(a, me) + agTally(a) : a.stage==='resolve' ? agOutcome(a, me) : agNext(a, me)}</div>
+  </div></div>`;
 
-S.agendaSeated = {t:'Agenda Phase — Seated Device', note:
- `Voting on <b>Jaz's phone</b>. Sam votes now, so <b>Vote cast</b> names Sam and is off on this phone. On Jaz's vote it comes on, and Jaz taps it when Jaz has voted. Open voting and Resolve are table taps, so they read <b>Waiting for the table</b>. The running tally, which is not built yet, is left out of this state.`,
+// Round 3. Jaz is the speaker, so the order starts on Jaz's left, at Kira, and Jaz votes last. Two faction rules apply
+// to it: Wren plays the Argent Flight and votes first, and Tom plays the Nekro Virus and starts skipped.
+// Agenda 1 is Anti-Intellectual Revolution, a For/Against law. `b` is a ballot, and `took` the time of the vote.
+// The name and the text of the card are designed, but the app keeps no card names yet.
+const AG1_TEXT = `<b>Anti-Intellectual Revolution</b> · For: after a player researches a technology, they must destroy one
+  non-fighter ship. Against: each player exhausts one planet per technology owned.`;
+const AG1 = {agenda:1, vote:1, stage:'reveal', kind:null, disc:18, rows:[
+  {id:'wren', st:'wait', mark:'argent'}, {id:'kira', st:'wait'}, {id:'priya', st:'wait'}, {id:'sam', st:'wait'},
+  {id:'jaz', st:'wait'}, {id:'tom', st:'skip', mark:'nekro'}]};
+// Riders and cards: Kira played Hack Election, so she votes last on this agenda.
+const AG1_RIDERS = {...AG1, stage:'riders', kind:'fa', disc:254, rows:[
+  {id:'wren', st:'wait', mark:'argent'}, {id:'priya', st:'wait'}, {id:'sam', st:'wait'}, {id:'jaz', st:'wait'},
+  {id:'kira', st:'wait', mark:'last'}, {id:'tom', st:'skip', mark:'nekro'}]};
+const AG1_VOTING = {...AG1_RIDERS, stage:'voting', disc:266, now:{id:'sam', t:38, o:'For', n:4}, rows:[
+  {id:'wren', st:'done', mark:'argent', b:{o:'For', n:9}, took:41}, {id:'priya', st:'done', b:{o:'Against', n:6}, took:65},
+  {id:'sam', st:'now'}, {id:'jaz', st:'wait'}, {id:'kira', st:'wait', mark:'last'}, {id:'tom', st:'skip', mark:'nekro'}]};
+const AG1_LAST = {...AG1_VOTING, now:{id:'kira', t:44}, rows:[
+  {id:'wren', st:'done', mark:'argent', b:{o:'For', n:9}, took:41}, {id:'priya', st:'done', b:{o:'Against', n:6}, took:65},
+  {id:'sam', st:'done', b:{o:'For', n:4}, took:52}, {id:'jaz', st:'done', b:{o:'For', n:3}, took:28},
+  {id:'kira', st:'now', mark:'last'}, {id:'tom', st:'skip', mark:'nekro'}]};
+// Resolve: Wren played Bribery after the speaker voted, and an admin device raises Wren's ballot.
+const AG1_RESOLVE = {...AG1_LAST, stage:'resolve', now:null, out:'For', edit:{id:'wren', o:'For', n:11}, rows:[
+  ...AG1_LAST.rows.slice(0,4), {id:'kira', st:'done', mark:'last', b:{o:'Against', n:8}, took:47}, AG1_LAST.rows[5]]};
+// Agenda 2 is Miscount Disclosed, which elects a law. Wren played Sam's Political Secret, so Sam is skipped.
+const AG2 = {agenda:2, vote:1, stage:'voting', kind:'other', disc:185, now:{id:'jaz', t:47, o:'Minister of Commerce', n:3}, rows:[
+  {id:'wren', st:'done', mark:'argent', b:{o:'Anti-Intellectual Revolution', n:11}, took:35},
+  {id:'kira', st:'done', b:{o:'Minister of Commerce', n:6}, took:58}, {id:'priya', st:'done', b:{o:'Minister of Commerce', n:2}, took:40},
+  {id:'jaz', st:'now'}, {id:'tom', st:'skip', mark:'nekro'}, {id:'sam', st:'skip', mark:'skip'}]};
+// Priya went home after her vote. Her row stays, dimmed, and her ballot still counts.
+const AG2_TIE = {...AG2, stage:'resolve', now:null, out:'Minister of Commerce', gone:['priya'], rows:[
+  ...AG2.rows.slice(0,2), {...AG2.rows[2], left:true, mark:'left'}, {id:'jaz', st:'done', b:{o:'Minister of Commerce', n:3}, took:31},
+  ...AG2.rows.slice(4)]};
+// Vote 2 of agenda 2, on Minister of Commerce, a law that elects a player. Kira discards Committee Formation to choose
+// the player, so nobody votes. Vote again cleared the skip of Sam. Priya left the game during vote 1.
+const AG2_NOVOTE = {agenda:2, vote:2, stage:'resolve', skipped:['riders','voting'], kind:'player', disc:52, out:'kira', gone:['priya'], rows:[
+  {id:'wren', st:'wait', mark:'argent'}, {id:'kira', st:'wait'}, {id:'sam', st:'wait'},
+  {id:'jaz', st:'wait'}, {id:'tom', st:'skip', mark:'nekro'}]};
+
+S.agendaReveal = {t:'Agenda Phase — Reveal', note:
+ `Begin agenda phase on the Status screen opens <b>agenda 1 in Reveal</b>. The strip on the agenda card shows the five stages of every agenda: Reveal, Discuss, Riders and cards, Voting, and Resolve. The speaker reads the card aloud, and the table taps the <b>kind of outcome</b> that the card shows: For / Against, Elect Player, or Elect Other. That tap moves the agenda to Discuss. The name and the text of the card are marked <b>Later</b>: this change keeps no card names. The discussion clock starts here: Reveal, Discuss, and Riders and cards share one discussion clock, and the Agenda discussion limit covers all three. The voting order applies two faction rules: <b>Wren plays the Argent Flight and votes first</b>, and <b>Tom plays the Nekro Virus and starts skipped</b>. From Reveal on, an admin device has <b>Votes next</b>, <b>Votes last</b>, and <b>Skip</b> on each voter, for this agenda only, because Political Secret acts when the agenda is revealed. <b>Add back</b> takes a skip back, also the Nekro skip. Each control is one tap, and Undo takes it back. <b>Replace agenda</b> is for Veto, Quash, and Political Favor: it starts a new agenda 1 in Reveal, and clears the kind, the skips, and the order controls. <b>Resolve now</b> goes to Resolve without a vote, for an agenda such as Committee Formation. Both act on the whole agenda, so they sit in the corner of the agenda card.`,
  mnote:
- `The same vote on a phone: the voter's clock and the button at the top, then the order.`,
- h:agendaScreen(SEATED, false)};
+ `On a narrow screen, the agenda card comes first, with Replace agenda and Resolve now in its corner. The discussion clock and the three outcome kinds follow, then the voting order. On a phone, the stage strip becomes five thin bars, and the title of the card names the stage. Under each name, the mark of the voter and the order controls take lines of their own.`,
+ h:agendaScreen({...AG1, text:AG1_TEXT})};
+
+S.agendaDiscuss = {t:'Agenda Phase — Discuss', note:
+ `The table tapped <b>For / Against</b>, so the agenda card shows the kind. <b>Change</b> fixes a mis-tap until voting opens, because no ballot depends on the kind before the vote. The players negotiate and trade. The discussion clock counts against the <b>4:00 limit</b> from Settings, with the bar and the time left under it. Past the limit, the clock turns red and keeps counting, as every limit does. <b>Riders and cards</b> moves the agenda to the last call when the deals are done. It is a table tap, so a seated device without admin shows it off, with Waiting for the table. The order controls stay on every voter.`,
+ mnote:
+ `The clock and its limit bar follow the agenda card. The tap to Riders and cards comes next, above the voting order.`,
+ h:agendaScreen({...AG1, stage:'discuss', kind:'fa', disc:192})};
+
+S.agendaRiders = {t:'Agenda Phase — Riders and Cards', note:
+ `The last call before the first vote, for riders and the other cards that act after an agenda is revealed. The discussion clock still runs, and it is now <b>over the limit</b>. Kira played Hack Election, which says that she votes last, so the table tapped <b>Votes last</b> on Kira's row. Kira moves after the speaker, and her row says why. Wren still votes first under the Argent Flight rule, and Tom stays skipped under the Nekro Virus rule. The overrides belong to this agenda: the next agenda starts again from the order around the table, with the two faction rules. <b>Open voting</b> stops the discussion clock and starts the vote clock of the first voter.`,
+ mnote:
+ `On a phone, the order controls sit under each name, so the names keep their width. Open voting comes before the order.`,
+ h:agendaScreen(AG1_RIDERS)};
+
+S.agenda = {t:'Agenda Phase — Voting', note:
+ `Two kinds of clock, because the agenda phase loses time in two ways: the table-wide <b>discussion clock</b> stopped when voting opened, and each voter now has a <b>vote clock</b>. Sam votes now, on the iPad in the middle of the table. The <b>ballot</b> is an outcome and a number of votes: here For, with 4 votes. The number starts empty. − and + step it, and a tap on it opens the number keys. <b>Abstain</b> takes the place of an outcome, and a zero is also an abstain. <b>Vote cast</b> waits until the ballot has an outcome and a number, or Abstain. It records the ballot, ends Sam's vote clock, and starts the clock of the next voter. The outcomes follow the kind from Reveal: Elect Player lists every player in the game, also a player who may not vote, and Elect Other takes a typed name, as the later states show. The <b>count</b> replaces the Later tally: the total of each outcome, the leader, the abstains, and the voters still to vote. A tie gives no leader. Each row that voted shows its ballot and the time of the vote. On an admin device, a tap on that row opens the ballot, for Distinguished Councilor or a mis-entry. The order controls stay on the voters who have not voted. When the current voter moves or is skipped, the vote clock moves to the new current voter. The current voter has no Votes next, because that voter votes now. <b>Resolve now</b>, in the corner of the agenda card, ends the vote early.`,
+ mnote:
+ `On a narrow screen, the ballot comes right after the agenda card and the discussion line, then the count, then the voting order. On a phone, the order controls of Sam, Jaz, and Kira sit under their names.`,
+ h:agendaScreen(AG1_VOTING)};
+
+S.agendaSeated = {t:'Agenda Phase — Seated Device, After Its Vote', note:
+ `The same vote on <b>Jaz's phone</b>, which holds Jaz's seat and no admin. Jaz voted For with 3 votes, and Kira now votes last. A seated device enters a ballot only on its player's own vote, so Jaz's ballot now shows as text, and <b>only an admin device changes it</b>, for example for Bribery after the speaker votes. Vote cast names Kira and is off on this phone. Before Jaz's own vote, the phone shows the same panel without Jaz's ballot. The rows show every ballot and the marks of the order, and no order controls, because those belong to admin devices. The count reads the same on every device.`,
+ mnote:
+ `On a phone, which is where a seated device usually is: Kira's clock, Jaz's ballot, and the off Vote cast come first, then the count and the order.`,
+ h:agendaScreen(AG1_LAST, SEATED)};
+
+S.agendaResolve = {t:'Agenda Phase — Resolve', note:
+ `Kira voted, so agenda 1 is in <b>Resolve</b>. The outcome panel is the count and the choice in one list. For leads with 16 votes to 14, so the app <b>suggests For</b>, and Resolve confirms it. The table can tap Against, or <b>Discarded, no outcome</b> for Deadly Plot. Ballots stay open on an admin device until Resolve: Wren played Bribery after the speaker voted, so the table opened Wren's row and raises Wren's 9 votes to 11. Save updates the count, and the suggestion follows the count. The app keeps the outcome with the agenda and applies no card effect. <b>Resolve → Agenda 2</b> starts agenda 2 in Reveal.`,
+ mnote:
+ `On a narrow screen, the outcome list and Resolve come right after the agenda card, and the ballots follow. On a phone, the open ballot of Wren takes the full width of its row.`,
+ h:agendaScreen(AG1_RESOLVE)};
+
+S.agendaSeatedVote = {t:'Agenda Phase — Seated Device, Own Vote', note:
+ `Agenda 2 on <b>Jaz's phone</b>, on Jaz's own vote, so the ballot entry is on. Agenda 2 is Miscount Disclosed, which elects a law, so the table tapped <b>Elect Other</b>. Wren typed the first name. Kira and Priya tapped a name that was already in a ballot, and each name shows its votes so far. Jaz taps Minister of Commerce, sets 3 votes, and taps Vote cast. A new name goes in the field. The order starts again from the table, with the two faction rules: Votes last belonged to agenda 1, so Kira votes in her usual place. Wren played Sam's Political Secret, so Sam is <b>skipped on this agenda</b>.`,
+ mnote:
+ `On a phone, the names and the field take the full width. In the voting order, the ballot of an Elect Other agenda goes on its own line under the name, so that a long name fits.`,
+ h:agendaScreen(AG2, SEATED)};
+
+S.agendaTie = {t:'Agenda Phase — Resolve a Tie', note:
+ `Jaz's 3 votes made a <b>tie at 11</b>, so Resolve suggests nothing. Priya went home after her vote: her row stays, dimmed, with her ballot, and her 2 votes still count. An admin device can still change that ballot. The rules give the choice to the speaker, so the panel names Jaz, and the table taps Jaz's choice, Minister of Commerce. Any outcome stays open: a name in a ballot, a new name in the field, or Discarded, no outcome. <b>Vote again</b> shows on every Elect Other agenda, for Miscount Disclosed. It waits until the table picks an outcome. It keeps the chosen law as the outcome of this vote, and starts vote 2 of agenda 2 in Reveal, where the table taps the kind of the elected law. Vote again clears the skips and the order controls, and the extra vote is not a third agenda. This is the second agenda of the round, so the panel says <b>Ready your planets</b>, and Resolve ends the round.`,
+ mnote:
+ `The same list on a narrow screen. Vote again, the ready line, and Resolve follow the names.`,
+ h:agendaScreen(AG2_TIE)};
+
+S.agendaNoVote = {t:'Agenda Phase — Resolve Without a Vote', note:
+ `Vote 2 of agenda 2, on <b>Minister of Commerce</b>, a law that elects a player. Kira discards Committee Formation to choose the player, so nobody votes. The table tapped Elect Player in Reveal, then <b>Resolve now</b>: Resolve is open from every stage. The strip shows the two stages that the agenda skipped. With no votes, nothing is suggested. The list holds every player in the game, also Tom, who may not vote. Priya left the game, so the list and the order leave her out. When the table taps Resolve now before it taps a kind, Resolve shows the three kinds first, and the list follows the kind. The table taps Kira. On an Elect Player vote, the ballot entry offers the same players. Ready your planets shows again, and Resolve ends the round.`,
+ mnote:
+ `On a narrow screen, the players stay three to a line, above Discarded, no outcome.`,
+ h:agendaScreen(AG2_NOVOTE)};
 
 /* ── 10. Round summary ── */
 // round 3 only — own-turn seconds sum to the 41:26 action phase
@@ -2450,7 +2828,7 @@ S.players = {t:'Players & Devices', note:
 
 /* ══════════════════ shell ══════════════════ */
 const GROUPS = [
-  ['Every device · iPad and phone', ['home','homeCode','opening','openingMissing','openingOutdated','openingUnreadable','setup','setupMove','setupMissing','setupNames','setupDeal','setupFailed','setupOutdated','settings','settingsNew','claimCreator','lobby','lobbyWait','lobbyEdit','lobbyMove','claim','claimSeat','claimRunning','players','playersAway','seating','reorder','remove','removeSpeaker','seatingOut','strategy','strategySeated','token','strategyFour','action','actionSeated','actionViewer','overtime','actionFour','paused','pausedRule','reaction','reactionSeated','reactionOver','politics','passWarn','reconnecting','status','statusSeated','agenda','agendaSeated','round','roundSeated','history','stats']],
+  ['Every device · iPad and phone', ['home','homeCode','opening','openingMissing','openingOutdated','openingUnreadable','setup','setupMove','setupMissing','setupNames','setupDeal','setupFailed','setupOutdated','settings','settingsNew','claimCreator','lobby','lobbyWait','lobbyEdit','lobbyMove','claim','claimSeat','claimRunning','players','playersAway','seating','reorder','remove','removeSpeaker','seatingOut','strategy','strategySeated','token','strategyFour','action','actionSeated','actionViewer','overtime','actionFour','paused','pausedRule','reaction','reactionSeated','reactionOver','politics','passWarn','reconnecting','status','statusSeated','agendaReveal','agendaDiscuss','agendaRiders','agenda','agendaSeated','agendaResolve','agendaSeatedVote','agendaTie','agendaNoVote','round','roundSeated','history','stats']],
 ];
 const KEYS = GROUPS.flatMap(g=>g[1]);
 // The frames: every screen draws in each of them.
@@ -2540,7 +2918,7 @@ setInterval(()=>{
     else el.textContent=fmt(t);
     if(lim&&dir==='up'&&t>lim){
       el.classList.add('over');
-      const hero=el.closest('.hero'); if(hero) hero.classList.add('over');
+      const hero=el.closest('.hero, .ag-disc'); if(hero) hero.classList.add('over');
     }
     const bar=el.dataset.bar&&document.getElementById(el.dataset.bar);
     if(bar&&lim){

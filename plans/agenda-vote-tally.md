@@ -150,6 +150,13 @@ table can mis-tap the kind, and no ballot depends on it before the vote.
   Resolve, for Distinguished Councilor, Bribery, and a mis-entry. A ballot
   edit is a third correction beside undo and the duration edit, so
   `docs/product/clocks.md` changes.
+- The count joins typed names that differ only in letter case and spaces,
+  and it shows the first spelling. Design call, 2026-11-29: a typo in case
+  would split one outcome in two, and `src/model/seats.ts` already keys
+  seat names with `trim()` and `toLocaleLowerCase()`.
+- The vote number starts empty. Vote cast waits for an outcome and a
+  number, or Abstain, which is a choice in the ballot. Design call,
+  2026-11-29, from the mockup: each vote still ends with one tap.
 - Representative Government needs no special support. Each voter enters 1.
   Design call, 2026-11-29: the app applies no agenda card effect.
 
@@ -174,6 +181,12 @@ table can mis-tap the kind, and no ballot depends on it before the vote.
   current voter, as for a seat move today.
 - A speaker move and a seat move derive the order again. The overrides of the
   current agenda stay.
+- The order controls show on each row on an admin device, and not on a
+  seated device. The current voter has no "Votes next". Before the vote,
+  "Votes next" puts a voter first, also before the Argent Flight. A skipped
+  voter and a player who left have no number and keep their rows. Design
+  calls, 2026-11-29, from the mockup: the table is the authority, and the
+  rows match the lobby rights.
 - Design call, 2026-11-29: no "reverse the order" control. The Thunder's Edge
   box replaces the Codex I Hack Election with a card that says "you vote
   last". A table with the Codex I card uses "Votes next".
@@ -186,6 +199,12 @@ table can mis-tap the kind, and no ballot depends on it before the vote.
   apply again. The discussion entry opens again, also from Riders and
   cards. The rules say that a replacement is a new agenda, so a Political
   Secret on the old agenda ends.
+- Replace agenda and "Resolve now" sit on the agenda card, because both act
+  on the whole agenda. "Resolve now" before an outcome kind shows the three
+  kinds first. Design call, 2026-11-29, from the mockup.
+- Resolve shows the count and the outcome choice in one list. Vote again
+  waits until the table picks an outcome. Design call, 2026-11-29, from the
+  mockup.
 - Resolve suggests the leading outcome. On a tie or with no votes, the table
   picks the speaker's choice. The table can pick any outcome, or "Discarded,
   no outcome" for Deadly Plot. The app keeps the outcome with the agenda.
@@ -195,8 +214,8 @@ table can mis-tap the kind, and no ballot depends on it before the vote.
   apart. It clears the skips and the order overrides, as Replace agenda
   does. The extra vote does not count toward the two agendas of the round.
   The table taps the outcome kind of the elected law in Reveal.
-- After the second agenda, Resolve shows "Ready your planets" and ends the
-  round.
+- After the second agenda, the Resolve panel shows "Ready your planets", and
+  Resolve ends the round with no extra tap.
 
 ### Players who leave
 
@@ -223,26 +242,35 @@ stages, the ballots, the running count, the order controls, and Resolve. Draw
 each state in the three frames: iPad, upright iPad, and phone. Keep the class
 names in step with `src/styles/mockup/`.
 
-- [ ] Reveal: the agenda card with the outcome kind choice and Replace agenda.
-- [ ] Discuss: the discussion clock and its limit, the voting order, and
+- [x] Reveal: the agenda card with the outcome kind choice and Replace agenda.
+- [x] Discuss: the discussion clock and its limit, the voting order, and
       Riders and cards.
-- [ ] Riders and cards: the discussion clock, the order with "Votes next",
+- [x] Riders and cards: the discussion clock, the order with "Votes next",
       "Votes last", "Skip", the Argent and Nekro marks, and Open voting.
-- [ ] Voting on the table device: the current voter, the ballot entry for
+- [x] Voting on the table device: the current voter, the ballot entry for
       For/Against, Elect Player, and Elect Other, the abstain, and the
       running count in place of the Later panel.
-- [ ] Voting on a seated phone: the player's own ballot entry, the view
+- [x] Voting on a seated phone: the player's own ballot entry, the view
       while another player votes, and the view after its own vote.
-- [ ] Resolve: the count, the ballot edit on an admin device, the suggested
+- [x] Resolve: the count, the ballot edit on an admin device, the suggested
       outcome, the speaker's choice on a tie, the override list with
       "Discarded, no outcome", Vote again, Resolve before the vote, and
       "Ready your planets" after the second agenda.
-- [ ] Keep each page at five screens or fewer. Split the agenda states into
+- [x] Keep each page at five screens or fewer. Split the agenda states into
       linked states when a page needs more.
-- [ ] Open every changed state in a browser, in each frame. Save
+- [x] Open every changed state in a browser, in each frame. Save
       screenshots under `.context/agenda-vote-tally/`.
-- [ ] Update the design and the TODOs of this plan for each problem that the
+- [x] Update the design and the TODOs of this plan for each problem that the
       mockups show.
+
+The mockup has nine agenda states: `agendaReveal`, `agendaDiscuss`,
+`agendaRiders`, `agenda`, `agendaSeated`, `agendaSeatedVote`,
+`agendaResolve`, `agendaTie`, and `agendaNoVote`. The screenshots are in
+`.context/agenda-vote-tally/mockup/`. The table device shows the For/Against
+ballot. The phone state `agendaSeatedVote` shows the Elect Other ballot, and
+`agendaNoVote` shows the Elect Player list. `agendaSeated` shows the phone
+after its own vote. The view before its own vote is the same without "Your
+vote".
 
 ## Milestone 2: Documentation
 
@@ -276,14 +304,15 @@ Add the five stages, the ballots, the count, and the stored version.
 - [ ] Add the stages to the agenda state, and the actions for the outcome
       kind, Riders and cards, a ballot on Vote cast, and a ballot edit.
 - [ ] Add the count to the view: the total of each outcome, the leader, the
-      abstains, and the voters still to vote.
+      abstains, and the voters still to vote. Join typed names by the seat
+      name key.
 - [ ] Add the rights in `src/model/rights.ts`: own ballot on a seated
       device on its own vote, and ballot edits and table taps on an admin
       device.
 - [ ] Move the saved game to version 8, with the upgrade from version 7 and
       its marker for the old order rule.
 - [ ] Add Vitest tests: each stage move, each ballot kind, the count with a
-      tie, the rights, undo of each new tap, and one discussion entry from
+      tie, typed names that differ in case, the rights, undo of each new tap, and one discussion entry from
       Reveal to Open voting.
 
 ## Milestone 4: Model, order and resolve
