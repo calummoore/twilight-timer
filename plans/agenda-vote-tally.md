@@ -85,6 +85,9 @@ Decisions:
   new riders limit in Settings. Reason: the discussion limit then covers all
   time before the vote, as the Settings screen says. Cost: the stats do not
   show rider time apart from discussion time.
+- 2026-11-30, Benjamin: the mockup of Milestone 1 "looks good". Go for
+  Milestones 2 to 6. Milestone 2 and the model milestones run side by side,
+  because they change different files and the plan holds the design.
 
 Contract owners:
 
