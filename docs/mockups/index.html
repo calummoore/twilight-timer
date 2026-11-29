@@ -1538,7 +1538,7 @@ const TIMERS = [
   ['Turn limit','A single player turn in the action phase.','3:00',true],
   ['Reaction window','Secondary abilities after a strategy card is played. Charged to nobody.','2:00',true],
   ['Agenda discussion','Per agenda, before voting opens.','4:00',true],
-  ['Vote','Per player, from the speaker’s left.','1:00',true],
+  ['Vote','Per player, casting a ballot.','1:00',true],
   ['Status phase','Whole table, across all seven steps.','5:00',false],
   ['Strategy pick','Per player, choosing a card.','0:45',true],
 ];
@@ -1597,6 +1597,8 @@ const SPK = 0;
 const rot = (a,k) => a.slice(k).concat(a.slice(0,k));
 const PICK_ORDER = rot(SEATS, SPK);        // speaker picks first, then clockwise
 const VOTE_ORDER = rot(SEATS, SPK+1);      // starts left of speaker; speaker votes last
+// A new agenda: the Argent Flight votes first, and the Nekro Virus does not vote.
+const AGENDA_ORDER = ['wren', ...VOTE_ORDER.filter(id=>id!=='wren' && id!=='tom')];
 
 // The seats sit on an ellipse inside a 500 × 410 box, given in percent so that the ring scales with the screen.
 const seatAt = i => { const a=(-90 + i*360/SEATS.length)*Math.PI/180;
@@ -1652,8 +1654,8 @@ const seatingScreen = (out=null, drag=null) => `<div class="space"></div><div cl
         <div class="ord-body"><div class="ordlist">${ordList(PICK_ORDER.filter(id=>id!==out))}</div>
           <div class="order-help">Speaker first, then clockwise.</div></div></div>
       <div class="pnl"><div class="pnl-h">Agenda voting order</div>
-        <div class="ord-body"><div class="ordlist">${ordList(VOTE_ORDER.filter(id=>id!==out))}</div>
-          <div class="order-help">Starts left of the speaker. The speaker votes last.</div></div></div>
+        <div class="ord-body"><div class="ordlist">${ordList(AGENDA_ORDER.filter(id=>id!==out))}</div>
+          <div class="order-help">Starts left of the speaker. The speaker votes last. Wren, the Argent Flight, votes first on each agenda. Tom, the Nekro Virus, does not vote.</div></div></div>
       ${drag?'<button class="ibtn reorder on">✓ Done</button>':'<button class="ibtn reorder">⠿ Re-order seats</button>'}
       <div class="order-help" style="text-align:center">${drag?'Or tap a seat, then its new place. Undo takes a move back.'
         :'Move seats when the ring does not match the table.'}</div>

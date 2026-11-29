@@ -77,14 +77,8 @@ describe('Politics reaction window', () => {
     expect(view.view).toMatchObject({ activeId: 'sam' })
     // The agenda vote and the next strategy phase follow the new speaker.
     expect(view.speakerId).toBe('tom')
-    expect(view.voteOrder).toEqual([
-      'priya',
-      'sam',
-      'wren',
-      'jaz',
-      'kira',
-      'tom',
-    ])
+    // Wren plays the Argent Flight, and Sam plays the Nekro Virus.
+    expect(view.voteOrder).toEqual(['wren', 'priya', 'jaz', 'kira', 'tom'])
     expect(view.pickOrder[0]).toBe('tom')
   })
 

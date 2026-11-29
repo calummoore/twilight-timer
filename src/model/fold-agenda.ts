@@ -64,8 +64,10 @@ export function stepStage(s: FoldState, a: StageAction, ms: number): boolean {
       enterStage(g, 'riders')
       return true
     case 'votingOpened':
-      // A game of an older build opened voting from its one earlier stage.
-      if (!beforeVote(g.stage)) return false
+      // Voting opens from Riders and cards. A game of an older build opened
+      // it from its one earlier stage, which folds as Reveal.
+      if (g.stage !== 'riders' && !(olderVoteLog(s) && beforeVote(g.stage)))
+        return false
       close(s, ms, a.at)
       openVoteSegment(s, ms)
       return true

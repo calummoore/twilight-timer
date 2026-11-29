@@ -177,6 +177,7 @@ export interface GameView {
   cardsEach: number
   speakerId: string
   pickOrder: string[]
+  /** The order of a new agenda vote, with the faction rules. */
   voteOrder: string[]
   custodiansRemoved: boolean
   /**

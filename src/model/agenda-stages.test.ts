@@ -31,11 +31,13 @@ describe('the stages of an agenda', () => {
       outcomeKind: null,
     })
     expect(t.act({ kind: 'ridersOpened' })).toBe(false)
+    expect(t.act({ kind: 'votingOpened' })).toBe(false)
     expect(kind(t, 'forAgainst')).toBe(true)
     expect(agenda(t)).toMatchObject({
       stage: 'discuss',
       outcomeKind: 'forAgainst',
     })
+    expect(t.act({ kind: 'votingOpened' })).toBe(false)
     expect(t.act({ kind: 'ridersOpened' })).toBe(true)
     expect(agenda(t).stage).toBe('riders')
     expect(t.act({ kind: 'ridersOpened' })).toBe(false)
@@ -172,7 +174,7 @@ describe('the stages of an agenda', () => {
     }
   })
 
-  it('takes a vote with no voter or a Resolve with no outcome only in an older game', () => {
+  it('takes the taps of an older build only in an older game', () => {
     const t = agendaTable()
     const at = T0 + 60 * MIN
     const older: Action[] = [
@@ -182,7 +184,7 @@ describe('the stages of an agenda', () => {
     ]
     const actions = [...t.game.actions, ...older]
     const n = t.game.actions.length
-    expect(foldGame({ ...t.game, actions }).rejected).toEqual([n + 1, n + 2])
+    expect(foldGame({ ...t.game, actions }).rejected).toEqual([n, n + 1, n + 2])
     const game = { ...t.game, factionVoteRules: false, actions }
     expect(foldGame(game).rejected).toEqual([])
   })

@@ -29,6 +29,20 @@ describe('the voting order', () => {
     expect(agenda(t).count.toVote).toBe(5)
   })
 
+  it('gives the Speaker & Seating screen the order of a new agenda', () => {
+    const t = agendaTable()
+    expect(t.view().voteOrder).toEqual(['wren', 'kira', 'tom', 'priya', 'jaz'])
+    const older = olderVoteTable()
+    expect(older.view().voteOrder).toEqual([
+      'kira',
+      'tom',
+      'priya',
+      'sam',
+      'wren',
+      'jaz',
+    ])
+  })
+
   it('keeps the order around the table in a game of an older build', () => {
     const t = olderVoteTable()
     playToAgenda(t)

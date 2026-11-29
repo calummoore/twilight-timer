@@ -15,7 +15,8 @@ describe('a speaker who leaves the game', () => {
     const view = t.view()
     expect(view.speakerId).toBe('kira')
     expect(view.pickOrder).toEqual(['kira', 'tom', 'priya', 'sam', 'wren'])
-    expect(view.voteOrder).toEqual(['tom', 'priya', 'sam', 'wren', 'kira'])
+    // Wren plays the Argent Flight, and Sam plays the Nekro Virus.
+    expect(view.voteOrder).toEqual(['wren', 'tom', 'priya', 'kira'])
     // Kira was picking, so the pick clock runs on.
     expect(view.view).toMatchObject({ pickerId: 'kira', owners: {} })
     expect(view.timer).toMatchObject({ playerId: 'kira', elapsedMs: 10 * SEC })

@@ -39,7 +39,8 @@ describe('a player who leaves the game', () => {
     expect(view.seated).toEqual(['jaz', 'kira', 'tom', 'priya', 'sam'])
     expect(view.departures).toEqual([{ playerId: 'wren', round: 1 }])
     expect(view.pickOrder).toEqual(['jaz', 'kira', 'tom', 'priya', 'sam'])
-    expect(view.voteOrder).toEqual(['kira', 'tom', 'priya', 'sam', 'jaz'])
+    // Sam plays the Nekro Virus, so Sam does not vote.
+    expect(view.voteOrder).toEqual(['kira', 'tom', 'priya', 'jaz'])
     expect(rail(t)).toEqual(['tom', 'jaz', 'sam', 'kira', 'priya'])
     expect(view.entries.filter((e) => e.playerId === 'wren')).toMatchObject([
       { kind: 'pick', durationMs: 10 * SEC },

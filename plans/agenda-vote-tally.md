@@ -414,8 +414,18 @@ Design calls of Milestone 5, 2026-11-30:
 
 Depends on: 5
 
-- [ ] Accept Open voting from Reveal and Discuss only in a game with
+- [x] Accept Open voting from Reveal and Discuss only in a game with
       `factionVoteRules` set to false, with a test.
+- [x] Give the Speaker & Seating screen the order of a new agenda, with the
+      Argent Flight first and no Nekro Virus, and show it in the mockup.
+- [x] Change the two old vote texts of the mockup: the Settings vote limit
+      and the Speaker & Seating help.
+
+Design call, 2026-11-30: the agenda voting order on the Speaker & Seating
+screen shows the order of a new agenda with the faction rules, because the
+help text and `docs/product/rounds.md` state that order. Alternative: keep
+the order around the table with the rules only in the help text. The list
+and its help then disagreed.
 
 ## Milestone 7: Verification, commit, review, and pull request
 

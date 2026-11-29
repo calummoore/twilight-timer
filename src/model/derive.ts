@@ -1,11 +1,11 @@
-import { newVote } from './agenda-state'
+import { agendaOrder, newVote } from './agenda-state'
 import { canUndo } from './commands'
 import { agendaView } from './derive-agenda'
 import { foldGame } from './fold'
 import { currentPicker, tokenOwner, turnOrder } from './fold-orders'
 import { expireReaction, reactionEntry, type Reaction } from './fold-reaction'
 import { toEntry, type FoldState } from './fold-state'
-import { pickOrder, voteOrder } from './orders'
+import { pickOrder } from './orders'
 import { gameTimeMs, openPause, reasonTotals } from './pauses'
 import { playersOf } from './ring'
 import { POLITICS, STRATEGY_CARDS, cardsEach } from './rules'
@@ -38,7 +38,7 @@ export function derive(game: Game, now: number): GameView {
     cardsEach: cardsEach(game.players.length),
     speakerId: s.speakerId,
     pickOrder: pickOrder(s.seats, s.speakerId),
-    voteOrder: voteOrder(s.seats, s.speakerId),
+    voteOrder: agendaOrder(s),
     custodiansRemoved: s.custodiansRemoved,
     gameMs: ms + gameTimeMs(reasons),
     pause: openPause(game.pauses, now),

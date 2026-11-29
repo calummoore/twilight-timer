@@ -113,6 +113,18 @@ export function voteQueue(s: FoldState): string[] {
   return order.filter((id) => !a?.skipped.has(id))
 }
 
+/**
+ * The order of a new agenda vote, before any order tap: the order around
+ * the table from the speaker's left, the Argent Flight first, and no Nekro
+ * Virus. The Speaker & Seating screen shows it.
+ */
+export function agendaOrder(s: FoldState): string[] {
+  const ring = voteOrder(s.seats, s.speakerId)
+  const voters = ring.filter((id) => factionRule(s, id) !== 'nekro')
+  const first = voters.filter((id) => factionRule(s, id) === 'argent')
+  return [...first, ...voters.filter((id) => !first.includes(id))]
+}
+
 /** The voter who votes now, or next before the vote, or null. */
 export function currentVoter(s: FoldState): string | null {
   return voteQueue(s)[0] ?? null
