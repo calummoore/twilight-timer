@@ -1,0 +1,339 @@
+# Agenda vote tally
+
+Status: Active. On branch `ben/agenda-vote-tally`, from `ben/dev`, no pull
+request yet.
+The pull request that completes the work deletes this plan, as the `plans`
+skill says.
+
+The agenda phase starts when the table turns on "Custodians token removed" on
+the Status screen. Each round then has two agendas. Today each agenda has a
+discussion clock, a clock for each voter in the voting order, and Resolve. The
+app records no votes and no outcomes. The MVP plan left out the vote tally on
+purpose, and the mockup shows a "Running tally" panel marked Later.
+
+This change adds the tally. Each agenda goes through five stages: Reveal,
+Discuss, Riders and cards, Voting, and Resolve. Each Vote cast tap carries a
+ballot: an outcome and a number of votes, or an abstain. The screen shows the
+running count. The table can change the voting order for one agenda, skip a
+voter, replace the agenda, edit a ballot before Resolve, and vote again on a
+law. Resolve suggests the leading outcome, and the table confirms or overrides
+it. The app does not apply card effects. It applies two faction rules that act
+on every agenda: the Argent Flight votes first, and the Nekro Virus does not
+vote. The table can override both.
+
+The change does not cover: records of riders and predictions, a list of agenda
+card names, secret ballots for the Thunder's Edge event Hidden Agenda, the
+Executive Order vote in the action phase, a "reverse the order" control for
+the Codex I Hack Election, and agenda results on the Round Summary and Stats
+screens. The rules research is in `.context/agenda-voting/`. Git ignores that
+folder.
+
+Decisions:
+
+- 2026-11-29, Benjamin: item 1, option B. Each Vote cast tap carries a ballot
+  in the derived voting order, and the table can edit a ballot before Resolve.
+  Alternatives: A, the totals for each outcome typed at Resolve, and C, a
+  tally that applies the card and faction rules. Reason: B keeps who voted for
+  what, which about half of games need. It also follows the product rule "if
+  the app is wrong, the table is right".
+- 2026-11-29, Benjamin: item 2, option B. Manual order controls for the
+  current agenda, "Votes next", "Votes last", and "Skip", and two automatic
+  faction rules: the Argent Flight votes first, and the Nekro Virus is
+  skipped. Alternatives: A, manual controls only, and C, a named button for
+  each card. Reason: Zeal and Galactic Threat act on every agenda, and the
+  manual controls cover every other card.
+- 2026-11-29, Benjamin: item 3, option A. A player who may not vote is
+  skipped, and the app keeps no reason or prediction. Alternatives: B, keep
+  the predicted outcome, and C, keep the rider card and its reward. Reason:
+  the MVP counts votes and keeps the order. Predictions can come later.
+- 2026-11-29, Benjamin: item 4, option A. In the Reveal stage, the table taps
+  the outcome kind: For/Against, Elect Player, or Elect Other. For Elect
+  Other, a voter types a name, and later voters can tap a name that is
+  already in a ballot. Alternatives: B, pick the agenda card from a list of
+  the 63 cards, and C, A with an optional card name. Reason: the card list is
+  extra scope, and the outcome kind is enough for the count.
+- 2026-11-29, Benjamin: item 5, option B. Ballots stay editable until
+  Resolve. Resolve suggests the leading outcome, asks the speaker on a tie,
+  and accepts any outcome or "Discarded, no outcome". The table can also
+  replace the agenda and vote again on a law. Alternatives: A, without
+  Replace agenda and Vote again, and C, with secret ballots and the Executive
+  Order vote. Reason: Veto, Quash, Political Favor, and Miscount Disclosed are
+  occasional, and without these controls the kept agendas do not match the
+  cards.
+- 2026-11-29: the options check of the six decisions recommends 1D, 5D,
+  and 6D in place of the recorded 1B, 5B, and 6C. They wait for Benjamin.
+  The report is in `.context/agenda-vote-tally/options-check.md`.
+- 2026-11-29, Benjamin: item 6, option C. Five stages for each agenda:
+  Reveal, Discuss, Riders and cards, Voting, and Resolve. Alternatives: A,
+  keep the three current stages with prompt text, and B, four stages with
+  Discuss and riders in one stage. Reason: the stages follow the order of the
+  rules, and the rider stage is the last call that the rules need before the
+  first vote.
+
+Contract owners:
+
+- The product spec at `docs/product.md`, and `docs/product/rounds.md`,
+  `docs/product/clocks.md`, and `docs/product/multiplayer.md`.
+- The mockup at `docs/mockups/index.html`.
+
+## Design
+
+The rules order of one agenda, from the research, and the stage that holds
+each step:
+
+| Rule step | Cards in this window | Stage |
+| --- | --- | --- |
+| The speaker reveals the agenda and reads every outcome. | None | Reveal |
+| "When an agenda is revealed". | Veto, Quash, Political Favor, Political Secret | Reveal |
+| Negotiation, which is not a formal step. | Trades, once per pair of players per agenda | Discuss |
+| "After an agenda is revealed". It ends before the first vote. | Riders, Sanction, Keleres Rider, the Nekro prediction, Assassinate Representative, Hack Election | Riders and cards |
+| Each player votes in order. | Predictive Intelligence, and Distinguished Councilor after the player's own vote | Voting |
+| "After the speaker votes". | Bribery | Resolve |
+| Count. On a tie or no votes, the speaker chooses. | None | Resolve |
+| "When elected" and "when an outcome would be resolved". | Confusing Legal Text, Confounding Legal Text, Deadly Plot | Resolve |
+| The outcome resolves, then predictions pay out. | Riders, Miscount Disclosed | Resolve |
+
+After the second agenda, every player readies their planets. Then the round
+ends.
+
+### Stages and clocks
+
+Each moment of an agenda belongs to one entry, as today.
+
+- **Reveal.** The agenda starts here. The table taps the outcome kind, which
+  moves the agenda to Discuss. Replace agenda is here.
+- **Discuss.** Reveal and Discuss share the discussion entry, and the
+  discussion limit covers both. Design call, 2026-11-29: the reveal is short,
+  and one clock keeps the limit simple.
+- Skip shows from Reveal on, because Political Secret acts when the agenda
+  is revealed.
+- **Riders and cards.** A tap from Discuss starts this stage. It has its own
+  table entry, which a new entry kind `riders` records, with no player. The
+  skip and order controls are here. Open voting ends the stage. Design call,
+  2026-11-29: the stage has no time limit, because the Settings screen has no
+  limit for it and the MVP adds none. The Settings text of the discussion
+  limit, "Per agenda, before voting opens", changes to name Reveal and
+  Discuss. The open item 6D asks whether one discussion entry covers this
+  stage too.
+- **Voting.** One vote entry for each voter, as today. The order controls stay
+  available for voters who have not voted.
+- **Resolve.** The table entry, as today. Ballots stay editable. Resolve
+  confirms the outcome.
+
+The outcome kind can change until voting opens. Design call, 2026-11-29: the
+table can mis-tap the kind, and no ballot depends on it before the vote.
+
+### Ballots and the count
+
+- A ballot is an outcome and a whole number of votes from 1 up, or an
+  abstain. A zero is an abstain, as the rules say.
+- The outcomes are For and Against, a player in the game, or a typed name.
+  Elect Player lists every player in the game, also a player who may not
+  vote. A removed player is not in the list.
+- The count gives the total of each outcome, the leading outcome, the number
+  of abstains, and the number of voters still to vote. A tie gives no leader.
+- A seated device enters the ballot of its own player on that player's vote.
+  An admin device can enter or edit any ballot until Resolve, for
+  Distinguished Councilor, Bribery, and a mis-entry. The open item 1D asks
+  whether this stays. Design call, 2026-11-29: this keeps the rights row
+  "Cast a vote" in `docs/product/multiplayer.md`, which lets a seated device
+  act only on its player's vote. A ballot edit is a third correction beside
+  undo and the duration edit, so `docs/product/clocks.md` changes.
+- Representative Government needs no special support. Each voter enters 1.
+  Design call, 2026-11-29: the app applies no agenda card effect.
+
+### The voting order
+
+- The order starts from `voteOrder` in `src/model/orders.ts`: the speaker's
+  left first, clockwise, and the speaker last.
+- When the Argent Flight is in the game, it votes first on each agenda in the
+  agenda phase. When the Nekro Virus is in the game, it starts as skipped.
+- The new `voteCast` names its voter. A version 7 game keeps the old order
+  rule: its upgrade sets a per-game marker that turns the two faction rules
+  off, as `windowEndsTurn` does for the reaction window. Design call,
+  2026-11-29: without the marker, the faction rules would move the old votes
+  of a version 7 game to other players.
+- From Reveal on, an admin device can mark a voter who has not voted
+  "Votes next", "Votes last", or "Skip", or take a skip back. "Votes last"
+  puts the voter after the speaker, as the Thunder's Edge Hack Election says.
+  Each control is one tap, and undo takes it back.
+- The overrides belong to one agenda. The next agenda starts from the derived
+  order again, with the two faction rules.
+- When the current voter moves or is skipped, the vote clock moves to the new
+  current voter, as for a seat move today.
+- A speaker move and a seat move derive the order again. The overrides of the
+  current agenda stay.
+- Design call, 2026-11-29: no "reverse the order" control. The Thunder's Edge
+  box replaces the Codex I Hack Election with a card that says "you vote
+  last". A table with the Codex I card uses "Votes next".
+
+### Replace agenda, Vote again, and Resolve
+
+- Replace agenda is available in Reveal, Discuss, and Riders and cards. It
+  starts a new agenda with the same number in the Reveal stage. It clears the
+  outcome kind, the skips, and the order overrides, and the faction rules
+  apply again. The discussion entry opens again, also from Riders and
+  cards. The rules say that a replacement is a new agenda, so a Political
+  Secret on the old agenda ends.
+- Resolve suggests the leading outcome. On a tie or with no votes, the table
+  picks the speaker's choice. The table can pick any outcome, or "Discarded,
+  no outcome" for Deadly Plot. The app keeps the outcome with the agenda.
+- Vote again is a Resolve choice for an Elect Other agenda, for Miscount
+  Disclosed. It starts an extra vote in the Reveal stage, with the same
+  agenda number and a new vote number, so that the view keeps the two votes
+  apart. It clears the skips and the order overrides, as Replace agenda
+  does. The extra vote does not count toward the two agendas of the round.
+  The table taps the outcome kind of the elected law in Reveal.
+- After the second agenda, Resolve shows "Ready your planets" and ends the
+  round.
+
+### Players who leave
+
+A removed player drops from the voting order, as today. A ballot that they
+already cast stays in the count. Their row stays, dimmed, with the ballot, so
+the table can see it and edit it. Design call,
+2026-11-29: no rule covers this case, and the table is the authority.
+
+### Stored shape
+
+The new actions carry ballots, outcome kinds, order overrides, and outcomes,
+so the saved game moves to version 8. The upgrade from version 7 keeps every
+older agenda as it was, and sets the marker that turns the faction order
+rules off. An agenda from an older game has no ballots and no
+outcome. The room shape does not change. The wire shapes change, and the wire
+has no upgrade, as `CLAUDE.md` says.
+
+## Milestone 1: Mockups
+
+Tags: mockup
+
+Depends on: none
+
+Update the Agenda Phase screen in `docs/mockups/index.html` for the five
+stages, the ballots, the running count, the order controls, and Resolve. Draw
+each state in the three frames: iPad, upright iPad, and phone. Keep the class
+names in step with `src/styles/mockup/`.
+
+- [ ] Reveal: the agenda card with the outcome kind choice and Replace agenda.
+- [ ] Discuss: the discussion clock and its limit, the voting order, and
+      Riders and cards.
+- [ ] Riders and cards: the stage clock, the order with "Votes next", "Votes
+      last", "Skip", the Argent and Nekro marks, and Open voting.
+- [ ] Voting on the table device: the current voter, the ballot entry for
+      For/Against, Elect Player, and Elect Other, the abstain, and the
+      running count in place of the Later panel.
+- [ ] Voting on a seated phone: the player's own ballot entry, and the view
+      while another player votes.
+- [ ] Resolve: the count, the suggested outcome, the speaker's choice on a
+      tie, the override list with "Discarded, no outcome", Vote again, and
+      "Ready your planets" after the second agenda.
+- [ ] Settings: the text of the discussion limit.
+- [ ] Keep each page at five screens or fewer. Split the agenda states into
+      linked states when a page needs more.
+- [ ] Open every changed state in a browser, in each frame. Save
+      screenshots under `.context/agenda-vote-tally/`.
+- [ ] Update the design and the TODOs of this plan for each problem that the
+      mockups show.
+
+## Milestone 2: Documentation
+
+Depends on: 1
+
+State the stages, the tally, the order rules, and the rights as requirements.
+
+- [ ] Add an "Agenda phase" section to `docs/product/rounds.md`: the five
+      stages, the ballots, the count, the voting order with the Argent and
+      Nekro rules and the overrides, Replace agenda, Vote again, Resolve,
+      and players who leave. Give each rejected alternative.
+- [ ] Update the round structure table, the voting order table, and the
+      sentence "the app never asks anyone to re-order anything" in
+      `docs/product/rounds.md`.
+- [ ] Update `docs/product.md`: the Agenda Phase row of the screen table,
+      the MVP scope line "No agenda vote tally", and the `vote` entry of the
+      data model sketch.
+- [ ] Update the rights table in `docs/product/multiplayer.md`: ballot edits
+      on an admin device, and the table taps of the new stages.
+- [ ] Update `docs/product/clocks.md`: the new taps in the corrections
+      list, the ballot edit as a third correction, and the discussion limit.
+
+## Milestone 3: Model, stages and ballots
+
+Depends on: 2
+
+Add the five stages, the ballots, the count, and the stored version.
+
+- [ ] Capture `src/model/fixtures/game-v7.json` from the build before the
+      change, and add a test that loads it.
+- [ ] Add the stages to the agenda state, the `riders` entry kind, and the
+      actions for the outcome kind, Riders and cards, a ballot on Vote cast,
+      and a ballot edit.
+- [ ] Add the count to the view: the total of each outcome, the leader, the
+      abstains, and the voters still to vote.
+- [ ] Add the rights in `src/model/rights.ts`: own ballot on a seated
+      device, and table taps on an admin device.
+- [ ] Move the saved game to version 8, with the upgrade from version 7 and
+      its marker for the old order rule.
+- [ ] Add Vitest tests: each stage move, each ballot kind, the count with a
+      tie, the rights, undo of each new tap, and time attribution of the
+      `riders` entry.
+
+## Milestone 4: Model, order and resolve
+
+Depends on: 3
+
+Add the order overrides, the faction rules, Replace agenda, Vote again, and
+the outcome on Resolve.
+
+- [ ] Apply Argent first and Nekro skipped from the factions of the game.
+- [ ] Add "Votes next", "Votes last", "Skip", and its undo for the current
+      agenda. Move the vote clock when the current voter changes.
+- [ ] Add Replace agenda and Vote again.
+- [ ] Add the outcome to Resolve, with the suggested outcome, the tie, and
+      "Discarded, no outcome".
+- [ ] Give each agenda vote a vote number, so that Vote again gets its own
+      entries in the view.
+- [ ] Keep the row of a removed voter with a ballot in the view.
+- [ ] Add Vitest tests: each override, the faction rules, the version 7
+      marker, a speaker move and
+      a seat move during voting, a removed voter with a ballot, Replace
+      agenda, Vote again, Resolve, and undo of each.
+
+## Milestone 5: Agenda screen
+
+Tags: ui
+
+Depends on: 1, 4
+
+Build the agenda screen from the mockup, on the table device and on a seated
+phone.
+
+- [ ] Update `src/ui/screens/AgendaScreen.tsx` for the five stages. Split it
+      into components when it passes 200 lines.
+- [ ] Add the ballot entry, the running count, the order controls, and the
+      Resolve choices.
+- [ ] Update the text of the discussion limit in
+      `src/ui/screens/SettingsScreen.tsx`.
+- [ ] Port the new mockup styles to `src/styles/mockup/`.
+- [ ] Search `src/ui/` and the mockup for text that states the old agenda
+      flow.
+
+## Milestone 6: Verification, commit, review, and pull request
+
+Depends on: every other milestone
+
+- [ ] Run the targeted tests and the complete gate, `npm run check`.
+- [ ] Commit with Conventional Commits and push the branch.
+- [ ] Review the complete local diff against `origin/main` with the
+      `implementation-review` skill after the push. Report the findings,
+      then apply the fix rule: fix the `fix now` findings, record follow-up
+      items under `plans/follow-ups/` for the rest, re-review once, and
+      report.
+- [ ] Delete this plan when the `plans` skill says, under "Deleting the
+      plan".
+- [ ] Open the pull request. Its description gives the decisions and the
+      design calls of this plan with their dates, a permalink to this plan,
+      and the follow-up items that the change adds.
+
+## Post-merge follow-up (non-blocking)
+
+- [ ] Play one agenda phase on the preview with an iPad and two phones.
