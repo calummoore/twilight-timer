@@ -431,9 +431,9 @@ and its help then disagreed.
 
 Depends on: every other milestone
 
-- [ ] Run the targeted tests and the complete gate, `npm run check`.
-- [ ] Commit with Conventional Commits and push the branch.
-- [ ] Review the complete local diff against `origin/ben/dev` with the
+- [x] Run the targeted tests and the complete gate, `npm run check`.
+- [x] Commit with Conventional Commits and push the branch.
+- [x] Review the complete local diff against `origin/ben/dev` with the
       `implementation-review` skill after the push. Report the findings,
       then apply the fix rule: fix the `fix now` findings, record follow-up
       items under `plans/follow-ups/` for the rest, re-review once, and
@@ -443,6 +443,11 @@ Depends on: every other milestone
 - [ ] Open the pull request. Its description gives the decisions and the
       design calls of this plan with their dates, a permalink to this plan,
       and the follow-up items that the change adds.
+
+Review round 1 found findings 1 to 5. Round 2 reviewed the fix commit and
+found findings 6 to 11. All are fixed except finding 2, which waits for
+Benjamin. The findings file is
+`.context/reviews/ben/agenda-vote-tally/findings.md`.
 
 ## Post-merge follow-up (non-blocking)
 
