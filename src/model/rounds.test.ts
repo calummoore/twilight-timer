@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { FOR, agenda, cast, openVoting } from './test-agenda'
 import { LIMITS_ON, MIN, SEC, passAll, playStrategy, table } from './test-table'
 
 function statusTable() {
@@ -31,29 +32,39 @@ describe('status, agenda, and the next round', () => {
     t.act({ kind: 'custodiansSet', removed: true })
     t.act({ kind: 'phaseStepped' })
     t.wait(4 * MIN)
-    t.act({ kind: 'votingOpened' })
-    const view = t.view().view
-    expect(view).toMatchObject({
-      phase: 'agenda',
+    openVoting(t)
+    expect(agenda(t)).toMatchObject({
       agenda: 1,
       stage: 'voting',
       discussionMs: 4 * MIN,
     })
-    expect(
-      view.phase === 'agenda' && view.voters.map((v) => v.playerId),
-    ).toEqual(['kira', 'tom', 'priya', 'sam', 'wren', 'jaz'])
-    for (let i = 0; i < 6; i++) {
+    // Wren plays the Argent Flight, and Sam the Nekro Virus.
+    expect(agenda(t).voters.map((v) => v.playerId)).toEqual([
+      'wren',
+      'kira',
+      'tom',
+      'priya',
+      'jaz',
+      'sam',
+    ])
+    for (let i = 0; i < 5; i++) {
       t.wait((i + 1) * 10 * SEC)
-      t.act({ kind: 'voteCast' })
+      cast(t)
     }
-    const voted = t.view().view
-    expect(voted).toMatchObject({ stage: 'resolving' })
-    expect(
-      voted.phase === 'agenda' && voted.voters.map((v) => v.durationMs),
-    ).toEqual([10, 20, 30, 40, 50, 60].map((s) => s * SEC))
-    t.act({ kind: 'agendaResolved' })
-    expect(t.view().view).toMatchObject({ agenda: 2, stage: 'discussion' })
-    t.act({ kind: 'agendaResolved' }) // resolves early, with no votes
+    const voted = agenda(t)
+    expect(voted.stage).toBe('resolving')
+    expect(voted.voters.map((v) => v.durationMs)).toEqual([
+      10 * SEC,
+      20 * SEC,
+      30 * SEC,
+      40 * SEC,
+      50 * SEC,
+      null,
+    ])
+    t.act({ kind: 'agendaResolved', outcome: FOR })
+    expect(agenda(t)).toMatchObject({ agenda: 2, stage: 'reveal' })
+    // Resolves early, with no votes.
+    t.act({ kind: 'agendaResolved', outcome: { kind: 'discarded' } })
     expect(t.view().view.phase).toBe('summary')
   })
 

@@ -1,14 +1,11 @@
+import { agendaOrder, newVote } from './agenda-state'
 import { canUndo } from './commands'
+import { agendaView } from './derive-agenda'
 import { foldGame } from './fold'
 import { currentPicker, tokenOwner, turnOrder } from './fold-orders'
-import {
-  expireReaction,
-  reactionEntry,
-  toEntry,
-  type FoldState,
-  type Reaction,
-} from './fold-state'
-import { pickOrder, voteOrder } from './orders'
+import { expireReaction, reactionEntry, type Reaction } from './fold-reaction'
+import { toEntry, type FoldState } from './fold-state'
+import { pickOrder } from './orders'
 import { gameTimeMs, openPause, reasonTotals } from './pauses'
 import { playersOf } from './ring'
 import { POLITICS, STRATEGY_CARDS, cardsEach } from './rules'
@@ -41,7 +38,7 @@ export function derive(game: Game, now: number): GameView {
     cardsEach: cardsEach(game.players.length),
     speakerId: s.speakerId,
     pickOrder: pickOrder(s.seats, s.speakerId),
-    voteOrder: voteOrder(s.seats, s.speakerId),
+    voteOrder: agendaOrder(s),
     custodiansRemoved: s.custodiansRemoved,
     gameMs: ms + gameTimeMs(reasons),
     pause: openPause(game.pauses, now),
@@ -105,35 +102,9 @@ function phaseView(s: FoldState, entries: Entry[], ms: number): PhaseView {
       return actionView(s, entries, ms)
     case 'status':
       return { phase: 'status', steps: [...s.statusSteps] }
-    case 'agenda': {
-      const n = s.agenda?.n ?? 1
-      const mine = entries.filter((e) => e.round === s.round && e.agenda === n)
-      const discussion = mine.find((e) => e.kind === 'discussion')
-      const voted = s.agenda?.voted ?? []
-      const votingId = s.segment?.kind === 'vote' ? s.segment.playerId : null
-      return {
-        phase: 'agenda',
-        agenda: n,
-        stage: s.agenda?.stage ?? 'discussion',
-        voters: voteOrder(s.seats, s.speakerId).map((playerId) => ({
-          playerId,
-          state: voted.includes(playerId)
-            ? 'done'
-            : playerId === votingId
-              ? 'now'
-              : 'waiting',
-          durationMs: voted.includes(playerId)
-            ? sum(
-                mine.filter(
-                  (e) => e.kind === 'vote' && e.playerId === playerId,
-                ),
-              )
-            : null,
-        })),
-        discussionMs: discussion?.durationMs ?? 0,
-        discussionLimitMs: discussion?.limitMs ?? null,
-      }
-    }
+    case 'agenda':
+      // The agenda phase always has an agenda.
+      return agendaView(s, s.agenda ?? newVote(s, 1, 1, null), entries)
     case 'summary':
       return { phase: 'summary' }
     case 'ended':

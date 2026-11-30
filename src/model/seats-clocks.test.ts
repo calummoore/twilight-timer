@@ -1,15 +1,9 @@
 import { describe, expect, it } from 'vitest'
-import { SEC, passAll, playStrategy, table, type Table } from './test-table'
+import { agendaTable, cast, openVoting, voters } from './test-agenda'
+import { SEC, playStrategy, table } from './test-table'
 import type { Entry } from './types'
 
 /** Seats, clockwise: Jaz, Kira, Tom, Priya, Sam, Wren. Jaz is the speaker. */
-
-function voters(t: Table): [string, string][] {
-  const view = t.view().view
-  return view.phase === 'agenda'
-    ? view.voters.map((v) => [v.playerId, v.state])
-    : []
-}
 
 const total = (entries: Entry[]) =>
   entries.reduce((sum, e) => sum + e.durationMs, 0)
@@ -44,30 +38,26 @@ describe('the clocks of a seat move', () => {
   })
 
   it('moves the vote clock to a new voter, and keeps the earlier votes', () => {
-    const t = table()
-    playStrategy(t)
-    passAll(t)
-    t.act({ kind: 'custodiansSet', removed: true })
-    t.act({ kind: 'phaseStepped' }) // the agenda phase
-    t.act({ kind: 'votingOpened' }) // Kira votes first
+    const t = agendaTable()
+    openVoting(t) // Wren, the Argent Flight, votes first
     t.wait(5 * SEC)
-    t.act({ kind: 'voteCast' }) // Tom votes now
+    cast(t) // Kira votes now
     t.wait(3 * SEC)
-    // Tom moves to Wren's seat, so Priya, Sam, and Wren shift back by one.
-    t.act({ kind: 'seatMoved', playerId: 'tom', toId: 'wren' })
+    // Kira moves to Priya's seat, so Tom and Priya shift back by one.
+    t.act({ kind: 'seatMoved', playerId: 'kira', toId: 'priya' })
     t.wait(4 * SEC)
     expect(voters(t)).toEqual([
-      ['kira', 'done'],
-      ['priya', 'now'],
-      ['sam', 'waiting'],
-      ['wren', 'waiting'],
-      ['tom', 'waiting'],
+      ['wren', 'done'],
+      ['tom', 'now'],
+      ['priya', 'waiting'],
+      ['kira', 'waiting'],
       ['jaz', 'waiting'],
+      ['sam', 'skipped'],
     ])
     expect(t.view().entries.filter((e) => e.kind === 'vote')).toMatchObject([
-      { playerId: 'kira', durationMs: 5 * SEC, running: false },
-      { playerId: 'tom', durationMs: 3 * SEC, running: false },
-      { playerId: 'priya', durationMs: 4 * SEC, running: true },
+      { playerId: 'wren', durationMs: 5 * SEC, running: false },
+      { playerId: 'kira', durationMs: 3 * SEC, running: false },
+      { playerId: 'tom', durationMs: 4 * SEC, running: true },
     ])
   })
 

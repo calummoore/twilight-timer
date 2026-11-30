@@ -221,41 +221,8 @@ device sees the live seats and picks again.
 
 ## Who may tap what
 
-A seated device acts for its player only, and only when the game waits for
-that player. The table below gives the rule for each tap. The server applies
-the same rules, so a tap outside the rights of a device does nothing,
-whatever the device shows.
-
-| Tap                                                                    | Seated device                                | Admin device                 |
-| ---------------------------------------------------------------------- | -------------------------------------------- | ---------------------------- |
-| Pick a strategy card                                                   | When it is the player's pick                 | Any time                     |
-| End turn, play a strategy card, pass                                   | On the player's turn                         | Any time                     |
-| Mark done in a reaction window                                         | The player's own tile                        | Any tile                     |
-| Mark all done, extend the window, choose the Politics speaker          | When the player played the card              | Any time                     |
-| Cast a vote                                                            | When it is the player's vote                 | Any time                     |
-| Status steps, Custodians, next phase, open voting, resolve, next round | No                                           | Yes                          |
-| Move the speaker, move the Naalu token, remove a player, end the game  | No                                           | Yes                          |
-| Move a seat                                                            | No                                           | Yes                          |
-| Pause, resume, rule check, time limits                                 | No                                           | Yes                          |
-| Start game, from the lobby                                             | No                                           | Yes                          |
-| Undo                                                                   | No                                           | Yes                          |
-| Change own seat, become a table device                                 | Yes                                          | Yes                          |
-| Edit a seat: name, colour, faction                                     | Own seat, to a free colour or faction        | Any seat, and takes a value  |
-| Random factions, and the speaker in the lobby                          | No                                           | Yes                          |
-| Give or take admin                                                     | Give itself admin, while every admin is away | Yes, not from the last admin |
-
-A viewer may only take a seat.
-
-Rejected: shared taps for seated devices, such as the status checklist or
-the next phase, because a seated device acts when it is the player's turn,
-and an admin device is always in the game. Rejected: undo by a seated device
-of its own last tap, because undo takes time back from the next player's
-clock, and such a correction stays with the table.
-
-A control that the device may not use is disabled, not hidden, so every
-device shows the same screens. A disabled main control names the player
-that the game waits for. Rejected: hidden controls, because a player who
-looks at another device would not find them.
+[Who may tap what](who-may-tap-what.md) gives the rights of a seated device
+and an admin device for each tap.
 
 ## Settings
 

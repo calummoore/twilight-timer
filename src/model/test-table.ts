@@ -68,8 +68,22 @@ export function olderTable(settings: Settings = DEFAULT_SETTINGS) {
   return tableOf({ ...game, windowEndsTurn: false })
 }
 
-function tableOf(start: Game) {
-  let now = start.startedAt
+/**
+ * The table as a build before the vote tally saved it: the votes follow the
+ * order around the table, with no faction rule.
+ */
+export function olderVoteTable() {
+  const game = startGame(PLAYERS, 'jaz', DEFAULT_SETTINGS, T0)
+  return tableOf({ ...game, factionVoteRules: false })
+}
+
+/** A table that plays on from a stored game, with its clock at `now`. */
+export function tableFrom(game: Game, now: number) {
+  return tableOf(game, now)
+}
+
+function tableOf(start: Game, at = start.startedAt) {
+  let now = at
   let game = start
   return {
     get game() {
@@ -134,4 +148,12 @@ export function playStrategy(
 /** Every player passes at once, which ends the action phase. */
 export function passAll(t: Table): void {
   for (let i = 0; i < PLAYERS.length; i++) t.act({ kind: 'passed' })
+}
+
+/** Round 1 runs to agenda 1, in Reveal: the Custodians token is gone. */
+export function playToAgenda(t: Table): void {
+  playStrategy(t)
+  passAll(t)
+  t.act({ kind: 'custodiansSet', removed: true })
+  t.act({ kind: 'phaseStepped' })
 }

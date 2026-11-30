@@ -8,6 +8,8 @@ export function RemovePlayerDialog(props: {
   /** The players still in the game, in seat order. */
   players: Player[]
   speakerId: string
+  /** The agenda whose vote starts again when a player leaves now, or null. */
+  restartsAgenda: number | null
   onRemove: (playerId: string) => void
   onClose: () => void
 }) {
@@ -33,6 +35,12 @@ export function RemovePlayerDialog(props: {
             chosenId={chosenId}
             onChoose={setChosenId}
           />
+          {chosen && props.restartsAgenda !== null && (
+            <p className="heir">
+              The vote on agenda {props.restartsAgenda} starts again, without{' '}
+              {chosen.name} and without the ballots cast so far.
+            </p>
+          )}
           {chosen && heir && (
             <p className="heir">
               ★ The speaker token passes to {heir.name}, on {chosen.name}’s

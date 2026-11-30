@@ -1,3 +1,10 @@
+import type {
+  AgendaStage,
+  Ballot,
+  BallotCount,
+  Outcome,
+  OutcomeKind,
+} from './agenda'
 import type { InitiativeSlot } from './orders'
 import type { PauseView, ReasonTotal } from './pauses'
 import type { Departure, EntryKind, Entry, Player } from './types'
@@ -70,11 +77,61 @@ export interface SpeakerChoice {
   chosenId: string | null
 }
 
+/** Why a voter has their place in the order, or does not vote. */
+export type VoterMark =
+  /** The Argent Flight votes first on each agenda. */
+  | 'argent'
+  /** The Nekro Virus does not vote. */
+  | 'nekro'
+  /** An order tap of the table on this vote. */
+  | 'next'
+  | 'last'
+  /** The table skipped the voter on this vote. */
+  | 'skip'
+  /** The player left the game after their vote. Their ballot counts. */
+  | 'left'
+
 export interface VoterRow {
   playerId: string
-  state: 'done' | 'now' | 'waiting'
+  /** Skipped: the voter sits out this vote, and has no place in the order. */
+  state: 'done' | 'now' | 'waiting' | 'skipped'
+  mark: VoterMark | null
+  /** The ballot, or null before the vote and for a vote of an older build. */
+  ballot: Ballot | null
   /** Voting time, or null when the player has not voted yet. */
   durationMs: number | null
+}
+
+export interface VoteCount extends BallotCount {
+  /** The voters in the order with no ballot. In Resolve, an admin adds them. */
+  toVote: number
+}
+
+export interface AgendaView {
+  phase: 'agenda'
+  /** The agenda of the round, from 1. */
+  agenda: number
+  /** The vote on the agenda, from 1. Vote again starts the next vote. */
+  vote: number
+  stage: AgendaStage
+  /** The stages before this one that the vote skipped, as Resolve now does. */
+  skippedStages: AgendaStage[]
+  /** The kind of outcome on the card, or null before the table taps it. */
+  outcomeKind: OutcomeKind | null
+  /** After Vote again: the law of the vote before, which this vote is on. */
+  revoteOn: Outcome | null
+  /** Whether a player who leaves now makes the vote start again. */
+  restartsOnLeave: boolean
+  /**
+   * The voters who voted, in the order of their votes, then the order of the
+   * vote, then the skipped voters. In a game of an older build, a player who
+   * left keeps the row of a vote.
+   */
+  voters: VoterRow[]
+  count: VoteCount
+  /** The discussion clock of this vote, from Reveal to Open voting. */
+  discussionMs: number
+  discussionLimitMs: number | null
 }
 
 export type PhaseView =
@@ -104,14 +161,7 @@ export type PhaseView =
       reaction: ReactionView | null
     }
   | { phase: 'status'; steps: boolean[] }
-  | {
-      phase: 'agenda'
-      agenda: number
-      stage: 'discussion' | 'voting' | 'resolving'
-      voters: VoterRow[]
-      discussionMs: number
-      discussionLimitMs: number | null
-    }
+  | AgendaView
   | { phase: 'summary' }
   | { phase: 'ended' }
 
@@ -130,6 +180,7 @@ export interface GameView {
   cardsEach: number
   speakerId: string
   pickOrder: string[]
+  /** The order of a new agenda vote, with the faction rules. */
   voteOrder: string[]
   custodiansRemoved: boolean
   /**

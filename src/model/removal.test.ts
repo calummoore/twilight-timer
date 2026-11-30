@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { agendaTable, cast, openVoting, voters } from './test-agenda'
 import {
   PICKS,
   SEC,
@@ -38,7 +39,8 @@ describe('a player who leaves the game', () => {
     expect(view.seated).toEqual(['jaz', 'kira', 'tom', 'priya', 'sam'])
     expect(view.departures).toEqual([{ playerId: 'wren', round: 1 }])
     expect(view.pickOrder).toEqual(['jaz', 'kira', 'tom', 'priya', 'sam'])
-    expect(view.voteOrder).toEqual(['kira', 'tom', 'priya', 'sam', 'jaz'])
+    // Sam plays the Nekro Virus, so Sam does not vote.
+    expect(view.voteOrder).toEqual(['kira', 'tom', 'priya', 'jaz'])
     expect(rail(t)).toEqual(['tom', 'jaz', 'sam', 'kira', 'priya'])
     expect(view.entries.filter((e) => e.playerId === 'wren')).toMatchObject([
       { kind: 'pick', durationMs: 10 * SEC },
@@ -149,32 +151,28 @@ describe('a player who leaves the game', () => {
     })
   })
 
-  it('moves the vote clock to the next voter when the voter leaves', () => {
-    const t = table()
-    playStrategy(t)
-    passAll(t)
-    t.act({ kind: 'custodiansSet', removed: true })
-    t.act({ kind: 'phaseStepped' }) // the agenda phase
-    t.act({ kind: 'votingOpened' })
+  it('starts the vote again when a voter leaves after a ballot', () => {
+    const t = agendaTable()
+    openVoting(t) // Wren, the Argent Flight, votes first
     t.wait(10 * SEC)
-    t.act({ kind: 'voteCast' }) // Kira
+    cast(t) // Wren
     t.wait(5 * SEC)
-    t.act({ kind: 'playerRemoved', playerId: 'tom' })
+    t.act({ kind: 'playerRemoved', playerId: 'kira' })
     t.wait(7 * SEC)
     const view = t.view()
-    const voters = view.view.phase === 'agenda' ? view.view.voters : []
-    expect(voters.map((v) => [v.playerId, v.state])).toEqual([
-      ['kira', 'done'],
-      ['priya', 'now'],
-      ['sam', 'waiting'],
-      ['wren', 'waiting'],
+    // Wren's ballot goes, and Wren votes first again. The earlier time stays.
+    expect(voters(t)).toEqual([
+      ['wren', 'now'],
+      ['tom', 'waiting'],
+      ['priya', 'waiting'],
       ['jaz', 'waiting'],
+      ['sam', 'skipped'],
     ])
-    expect(view.timer).toMatchObject({ playerId: 'priya', elapsedMs: 7 * SEC })
+    expect(view.timer).toMatchObject({ playerId: 'wren', elapsedMs: 7 * SEC })
     expect(view.entries.filter((e) => e.kind === 'vote')).toMatchObject([
-      { playerId: 'kira', durationMs: 10 * SEC },
-      { playerId: 'tom', durationMs: 5 * SEC },
-      { playerId: 'priya', running: true },
+      { playerId: 'wren', durationMs: 10 * SEC },
+      { playerId: 'kira', durationMs: 5 * SEC },
+      { playerId: 'wren', running: true },
     ])
   })
 

@@ -48,12 +48,16 @@ round structure to know whose turn it is and when it's legal to pass.
 The core concepts have their own pages:
 
 - [Rounds and turn order](product/rounds.md): the round structure, seating
-  and the speaker, factions, initiative order, passing, and players who
-  leave.
+  and the speaker, factions, initiative order, passing, the agenda phase with
+  its vote tally, and players who leave.
+- [Agenda phase](product/agenda.md): the five stages of an agenda, the
+  ballots and the count, the voting order and its controls, and Resolve.
 - [Clocks and corrections](product/clocks.md): the reaction window, time
   limits and overtime, pauses, and corrections.
 - [Multiplayer](product/multiplayer.md): the game on the server, join
   codes, table and seated devices, and who may tap what.
+- [Who may tap what](product/who-may-tap-what.md): the rights of a seated
+  device and an admin device for each tap.
 - [New versions](product/versions.md): one version on the server and on
   every device, the reload after an update, and a game that the server
   cannot read.
@@ -94,7 +98,7 @@ wait for an answer.
 | **Reaction Window** | Overlay: window countdown, per-player done tiles, new speaker for Politics |
 | **Game Paused**     | Overlay: pause clock, Pause or Rule check, rule-check time, Resume       |
 | **Status Phase**    | Table timer + the seven status steps as a checklist                      |
-| **Agenda Phase**    | Discussion timer, speaker-order voting with per-player timers            |
+| **Agenda Phase**    | Five stages per agenda: discussion clock, voting order with order controls, ballots with per-player vote clocks, running count, outcome at Resolve |
 | **Round Summary**   | Per-player time this round, split by phase                               |
 | **History & Undo**  | Action log; undo repeatedly to rewind, or edit any duration               |
 | **Post-game Stats** | Totals, averages, longest turns, phase breakdown, overtime count, rule-check time |
@@ -118,6 +122,7 @@ Player
 Round
   number
   strategyPicks:  { playerId, cardNumber }[]
+  agendas:        Agenda[]
   phases:         PhaseLog[]
 
 PhaseLog        // Strategy | Action | Status | Agenda
@@ -125,10 +130,16 @@ PhaseLog        // Strategy | Action | Status | Agenda
   entries: Entry[]
 
 Entry           // one timed unit
-  kind:     'turn' | 'reactionWindow' | 'vote' | 'pick' | 'phase'
+  kind:     'turn' | 'reactionWindow' | 'discussion' | 'vote' | 'pick' | 'phase'
   playerId: string | null      // null for table-wide entries
   durationMs, limitMs | null, overtimeMs
   edited: bool                 // flagged if the duration was hand-edited
+
+Agenda          // one vote on an agenda, timed by discussion and vote entries
+  number, vote                 // Vote again adds a vote to the same number
+  kind:     'forAgainst' | 'electPlayer' | 'electOther' | null
+  ballots:  { playerId, outcome | 'abstain', votes }[]
+  outcome:  string | 'discarded' | null   // null until Resolve
 
 Action          // the undo log — append-only, state is a fold over this
   one action per game tap, as Corrections lists, with its time
@@ -148,10 +159,9 @@ Two rules make corrections tractable:
 
 ### MVP scope
 
-The first release builds the must-have list below, with these exceptions:
+The first release builds the must-have list below, with this exception:
 
 - No history list and no duration editing. Undo stays in the top bar.
-- No agenda vote tally.
 
 From the should-have list, the MVP adds the pause.
 
@@ -170,6 +180,8 @@ From the should-have list, the MVP adds the pause.
 - [ ] Pass tracking with skip-on-pass and illegal-pass warning
 - [ ] Reaction window with per-player done marking
 - [ ] Status and agenda phase timing
+- [ ] Agenda vote tally: a ballot on each vote, the running count, voting order
+      changes for one agenda, and the outcome on Resolve
 - [ ] Optional per-timer limits, soft expiry with alarm and overtime counting
 - [ ] Repeatable undo over the action log, restoring elapsed time as well as state
 - [ ] History list with per-entry undo and duration editing

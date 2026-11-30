@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import type { Departure, Game, Player } from '../../model/types'
+import { voteRuleText } from '../agenda'
 import { pc } from '../colour'
 import { RemovePlayerDialog } from './RemovePlayerDialog'
 import { SeatRing, type Reorder } from './SeatRing'
@@ -18,6 +19,8 @@ export function SeatingScreen(props: {
   speakerId: string
   pickOrder: string[]
   voteOrder: string[]
+  /** The agenda whose vote starts again when a player leaves now, or null. */
+  restartsAgenda: number | null
   /** The game of the latest state message, which ends a move that waits. */
   received: Game
   canUndo: boolean
@@ -37,6 +40,10 @@ export function SeatingScreen(props: {
   // The mode ends when the device may no longer move seats.
   if (reorder && !props.canReorder) setReorder(null)
   const byId = new Map(props.players.map((p) => [p.id, p]))
+  const voteRules = voteRuleText(
+    props.players.filter((p) => props.seated.includes(p.id)),
+    props.received.factionVoteRules,
+  )
 
   const orderList = (ids: string[]) =>
     ids.map((id, i) => {
@@ -129,7 +136,10 @@ export function SeatingScreen(props: {
             <div className="ord-body">
               <div className="ordlist">{orderList(props.voteOrder)}</div>
               <div className="order-help">
-                Starts left of the speaker. The speaker votes last.
+                Starts left of the speaker.
+                {props.voteOrder.at(-1) === props.speakerId &&
+                  ' The speaker votes last.'}
+                {voteRules.length > 0 && ` ${voteRules.join(' ')}`}
               </div>
             </div>
           </div>
@@ -153,6 +163,7 @@ export function SeatingScreen(props: {
         <RemovePlayerDialog
           players={props.players.filter((p) => props.seated.includes(p.id))}
           speakerId={props.speakerId}
+          restartsAgenda={props.restartsAgenda}
           onRemove={(playerId) => {
             setRemoving(false)
             props.onRemove(playerId)

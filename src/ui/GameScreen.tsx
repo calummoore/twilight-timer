@@ -124,9 +124,11 @@ export function GameScreen(props: {
             game={g}
             view={v}
             rights={rights}
-            onOpenVoting={() => dispatch({ kind: 'votingOpened' })}
-            onVoteCast={() => dispatch({ kind: 'voteCast' })}
-            onResolve={() => dispatch({ kind: 'agendaResolved' })}
+            me={{
+              seat: props.device?.seat ?? null,
+              admin: !!props.device?.admin,
+            }}
+            onTap={dispatch}
           />
         )
       case 'summary':

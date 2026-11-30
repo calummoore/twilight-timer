@@ -1,15 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import { DEFAULT_SETTINGS } from './settings'
-import { SEC, passAll, playStrategy, table, type Table } from './test-table'
+import { agendaTable, cast, openVoting, voters } from './test-agenda'
+import { SEC, playStrategy, table } from './test-table'
 
 /** Seats, clockwise: Jaz, Kira, Tom, Priya, Sam, Wren. Jaz is the speaker. */
-
-function voters(t: Table): [string, string][] {
-  const view = t.view().view
-  return view.phase === 'agenda'
-    ? view.voters.map((v) => [v.playerId, v.state])
-    : []
-}
 
 describe('a speaker who leaves the game', () => {
   it('passes the token to the player on their left', () => {
@@ -21,7 +15,8 @@ describe('a speaker who leaves the game', () => {
     const view = t.view()
     expect(view.speakerId).toBe('kira')
     expect(view.pickOrder).toEqual(['kira', 'tom', 'priya', 'sam', 'wren'])
-    expect(view.voteOrder).toEqual(['tom', 'priya', 'sam', 'wren', 'kira'])
+    // Wren plays the Argent Flight, and Sam plays the Nekro Virus.
+    expect(view.voteOrder).toEqual(['wren', 'tom', 'priya', 'kira'])
     // Kira was picking, so the pick clock runs on.
     expect(view.view).toMatchObject({ pickerId: 'kira', owners: {} })
     expect(view.timer).toMatchObject({ playerId: 'kira', elapsedMs: 10 * SEC })
@@ -35,26 +30,25 @@ describe('a speaker who leaves the game', () => {
   })
 
   it('moves the vote clock when the new speaker order changes the voter', () => {
-    const t = table()
-    playStrategy(t)
-    passAll(t)
-    t.act({ kind: 'custodiansSet', removed: true })
-    t.act({ kind: 'phaseStepped' }) // the agenda phase
-    t.act({ kind: 'votingOpened' }) // Kira votes first
+    const t = agendaTable()
+    openVoting(t) // Wren, the Argent Flight, votes first
+    t.wait(2 * SEC)
+    cast(t) // Kira, on the speaker's left, votes now
     t.wait(5 * SEC)
     t.act({ kind: 'playerRemoved', playerId: 'jaz' })
-    // Kira holds the token now and votes last, so Tom votes first.
+    // Kira holds the token now and votes last. The vote starts again.
     expect(t.view().speakerId).toBe('kira')
     expect(voters(t)).toEqual([
-      ['tom', 'now'],
+      ['wren', 'now'],
+      ['tom', 'waiting'],
       ['priya', 'waiting'],
-      ['sam', 'waiting'],
-      ['wren', 'waiting'],
       ['kira', 'waiting'],
+      ['sam', 'skipped'],
     ])
     expect(t.view().entries.filter((e) => e.kind === 'vote')).toMatchObject([
+      { playerId: 'wren', durationMs: 2 * SEC, running: false },
       { playerId: 'kira', durationMs: 5 * SEC, running: false },
-      { playerId: 'tom', running: true },
+      { playerId: 'wren', running: true },
     ])
   })
 

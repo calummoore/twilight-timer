@@ -1,27 +1,20 @@
-import {
-  currentPicker,
-  currentVoter,
-  tokenOwner,
-  turnOrder,
-} from './fold-orders'
+import { startAgenda, stepStage } from './fold-agenda'
+import { stepBallot } from './fold-ballots'
+import { currentPicker, tokenOwner, turnOrder } from './fold-orders'
 import { removePlayer } from './fold-removal'
+import { closeReaction, endReaction, expireReaction } from './fold-reaction'
 import { moveSeat } from './fold-seats'
 import {
   close,
-  closeReaction,
   createState,
-  endReaction,
-  expireReaction,
   followOrder,
   nextTurn,
-  open,
   openStrategySegment,
-  openVoteSegment,
-  startAgenda,
+  startSummary,
   startTurn,
   type FoldState,
 } from './fold-state'
-import { AGENDAS_PER_ROUND, STATUS_STEPS, isStrategyCard } from './rules'
+import { STATUS_STEPS, isStrategyCard } from './rules'
 import { limitAt } from './settings'
 import { entryClock, mergeIntervals } from './time'
 import type { Action, Game } from './types'
@@ -96,25 +89,19 @@ function step(s: FoldState, a: Action, ms: number): boolean {
       if (a.step < 0 || a.step >= STATUS_STEPS.length) return false
       s.statusSteps[a.step] = !s.statusSteps[a.step]
       return true
+    case 'outcomeKindSet':
+    case 'ridersOpened':
     case 'votingOpened':
-      if (s.agenda?.stage !== 'discussion') return false
-      close(s, ms, a.at)
-      openVoteSegment(s, ms)
-      return true
-    case 'voteCast': {
-      const voter = currentVoter(s)
-      if (s.agenda?.stage !== 'voting' || !voter) return false
-      close(s, ms, a.at)
-      s.agenda.voted.push(voter)
-      openVoteSegment(s, ms)
-      return true
-    }
+    case 'resolveOpened':
+    case 'agendaReplaced':
+    case 'votedAgain':
     case 'agendaResolved':
-      if (!s.agenda) return false
-      close(s, ms, a.at)
-      if (s.agenda.n < AGENDAS_PER_ROUND) startAgenda(s, s.agenda.n + 1, ms)
-      else startSummary(s, ms)
-      return true
+      return stepStage(s, a, ms)
+    case 'voteCast':
+    case 'ballotSet':
+    case 'voterMoved':
+    case 'voterSkipped':
+      return stepBallot(s, a, ms)
     case 'gameEnded':
       closeReaction(s, ms, false)
       close(s, ms, a.at)
@@ -240,10 +227,4 @@ function playStrategyCard(
     others: s.seats.filter((other) => other !== id),
   }
   return true
-}
-
-function startSummary(s: FoldState, ms: number): void {
-  s.agenda = null
-  s.phase = 'summary'
-  open(s, 'table', null, null, ms)
 }

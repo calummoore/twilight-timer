@@ -1,4 +1,5 @@
 import { EXPANSIONS, isFactionId } from './factions'
+import { parseAgendaInput, parseOlderAgendaTap } from './parse-agenda'
 import { isFields, isNumber } from './parse-fields'
 import { COLOURS, type Colour } from './rules'
 import { DEFAULT_EXPANSIONS, type Expansions } from './settings'
@@ -53,10 +54,11 @@ export function parseExpansions(raw: unknown): Expansions | null {
   return out
 }
 
+/** A stored action. A game of an older build also holds older agenda taps. */
 export function parseAction(raw: unknown): Action | null {
   if (!isFields(raw) || !isNumber(raw.at)) return null
   const input = parseActionInput(raw)
-  return input && { ...input, at: raw.at }
+  return input ? { ...input, at: raw.at } : parseOlderAgendaTap(raw, raw.at)
 }
 
 /** An action as a device sends it, before it gets its time. */
@@ -91,13 +93,10 @@ export function parseActionInput(raw: unknown): ActionInput | null {
     case 'turnEnded':
     case 'passed':
     case 'reactionClosed':
-    case 'votingOpened':
-    case 'voteCast':
-    case 'agendaResolved':
     case 'gameEnded':
       return { kind: raw.kind }
     default:
-      return null
+      return parseAgendaInput(raw)
   }
 }
 

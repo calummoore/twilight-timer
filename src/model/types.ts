@@ -1,3 +1,10 @@
+import type {
+  Ballot,
+  Outcome,
+  OutcomeKind,
+  Resolution,
+  VoterPlace,
+} from './agenda'
 import type { FactionId } from './factions'
 import type { Colour } from './rules'
 
@@ -70,8 +77,11 @@ export interface Pause extends Interval {
   reasons: ReasonRange[]
 }
 
+/** One tap at the table, or an agenda tap of an older build. */
+export type Action = Tap | OlderAgendaTap
+
 /** One tap at the table. `at` is the wall-clock time in ms. */
-export type Action =
+type Tap =
   | { kind: 'cardPicked'; at: number; playerId: string; card: number }
   | { kind: 'phaseStepped'; at: number }
   | { kind: 'turnEnded'; at: number }
@@ -83,9 +93,27 @@ export type Action =
   | { kind: 'reactionClosed'; at: number }
   | { kind: 'statusStepToggled'; at: number; step: number }
   | { kind: 'custodiansSet'; at: number; removed: boolean }
+  /** The kind of outcome on the agenda card. It moves Reveal to Discuss. */
+  | { kind: 'outcomeKindSet'; at: number; outcomeKind: OutcomeKind }
+  /** Discuss ends: the last call for riders and other cards. */
+  | { kind: 'ridersOpened'; at: number }
   | { kind: 'votingOpened'; at: number }
-  | { kind: 'voteCast'; at: number }
-  | { kind: 'agendaResolved'; at: number }
+  /** The current voter casts a ballot. */
+  | { kind: 'voteCast'; at: number; playerId: string; ballot: Ballot }
+  /** An admin device enters or changes the ballot of a voter. */
+  | { kind: 'ballotSet'; at: number; playerId: string; ballot: Ballot }
+  /** An order tap for this vote: the voter votes next, or last. */
+  | { kind: 'voterMoved'; at: number; playerId: string; place: VoterPlace }
+  /** Skip, or Add back with false: whether the voter sits out this vote. */
+  | { kind: 'voterSkipped'; at: number; playerId: string; skipped: boolean }
+  /** Veto, Quash, or Political Favor: a new agenda with the same number. */
+  | { kind: 'agendaReplaced'; at: number }
+  /** Resolve now: the agenda goes to Resolve from an earlier stage. */
+  | { kind: 'resolveOpened'; at: number }
+  /** Resolve keeps the outcome and ends the agenda. */
+  | { kind: 'agendaResolved'; at: number; outcome: Resolution }
+  /** Miscount Disclosed: the vote elects a law, and the next vote is on it. */
+  | { kind: 'votedAgain'; at: number; outcome: Outcome }
   | { kind: 'speakerMoved'; at: number; playerId: string }
   /** A player moves into the seat of `toId`, and the seats between shift. */
   | { kind: 'seatMoved'; at: number; playerId: string; toId: string }
@@ -93,9 +121,18 @@ export type Action =
   | { kind: 'playerRemoved'; at: number; playerId: string }
   | { kind: 'gameEnded'; at: number }
 
-/** An action before it gets its timestamp. */
-export type ActionInput = Action extends infer A
-  ? A extends Action
+/**
+ * The agenda taps of a build before the vote tally, which only a stored game
+ * holds: a vote of the current voter with no ballot, and a Resolve that kept
+ * no outcome.
+ */
+type OlderAgendaTap =
+  | { kind: 'voteCast'; at: number; playerId: null; ballot: null }
+  | { kind: 'agendaResolved'; at: number; outcome: null }
+
+/** A tap as a device sends it, before it gets its timestamp. */
+export type ActionInput = Tap extends infer A
+  ? A extends Tap
     ? Omit<A, 'at'>
     : never
   : never
@@ -105,7 +142,7 @@ export type ActionInput = Action extends infer A
  * Undo pops the last action.
  */
 export interface Game {
-  version: 7
+  version: 8
   startedAt: number
   /** Seat order at the start, clockwise. Seat moves change it later. */
   players: Player[]
@@ -123,6 +160,14 @@ export interface Game {
    * the turn, and its window closes itself at its limit.
    */
   windowEndsTurn: boolean
+  /**
+   * True when two faction rules act on each agenda vote: the Argent Flight
+   * votes first, and the Nekro Virus starts skipped. A game from a build
+   * before these rules has false. Its votes name no voter, so they stay with
+   * the voters of the order around the table, and only it holds the older
+   * agenda taps.
+   */
+  factionVoteRules: boolean
   actions: Action[]
   pauses: Pause[]
   voids: Interval[]
@@ -162,6 +207,8 @@ export interface Entry {
   round: number
   /** The agenda number for agenda-phase entries, else null. */
   agenda: number | null
+  /** The vote on the agenda, from 1, for agenda-phase entries, else null. */
+  vote: number | null
   /** The player charged, or null for table time. */
   playerId: string | null
   startMs: number
