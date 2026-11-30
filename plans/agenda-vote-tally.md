@@ -236,9 +236,12 @@ table can mis-tap the kind, and no ballot depends on it before the vote.
 
 ### Players who leave
 
-A removed player drops from the voting order, as today. A ballot that they
-already cast stays in the count. Their row stays, dimmed, with the ballot, so
-the table can see it and edit it. Design call, 2026-11-29: no rule covers this case, and the table is the authority.
+A removed player drops from the voting order, as today. When the vote has a
+ballot, the vote starts again, as the decision of 2026-11-30 on review finding
+2 says. The time of the earlier votes stays. The remove dialog says so before
+the table confirms. A game of an older build keeps its ballots, as its build
+did. Design call, 2026-11-30: the restart also acts in Resolve, until the
+table confirms the outcome, and on every outcome kind.
 
 ### Stored shape
 
