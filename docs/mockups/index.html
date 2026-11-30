@@ -2274,12 +2274,12 @@ const AG2 = {agenda:2, vote:1, stage:'voting', kind:'other', disc:185, now:{id:'
   {id:'wren', st:'done', mark:'argent', b:{o:'Anti-Intellectual Revolution', n:11}, took:35},
   {id:'kira', st:'done', b:{o:'Minister of Commerce', n:6}, took:58}, {id:'priya', st:'done', b:{o:'Minister of Commerce', n:2}, took:40},
   {id:'jaz', st:'now'}, {id:'tom', st:'skip', mark:'nekro'}, {id:'sam', st:'skip', mark:'skip'}]};
-// Priya went home after her vote. Her row stays, dimmed, and her ballot still counts.
-const AG2_TIE = {...AG2, stage:'resolve', now:null, out:'Minister of Commerce', gone:['priya'], rows:[
-  ...AG2.rows.slice(0,2), {...AG2.rows[2], left:true, mark:'left'}, {id:'jaz', st:'done', b:{o:'Minister of Commerce', n:3}, took:31},
+// Jaz votes last and makes a tie.
+const AG2_TIE = {...AG2, stage:'resolve', now:null, out:'Minister of Commerce', rows:[
+  ...AG2.rows.slice(0,3), {id:'jaz', st:'done', b:{o:'Minister of Commerce', n:3}, took:31},
   ...AG2.rows.slice(4)]};
 // Vote 2 of agenda 2, on Minister of Commerce, a law that elects a player. Kira discards Committee Formation to choose
-// the player, so nobody votes. Vote again cleared the skip of Sam. Priya left the game during vote 1.
+// the player, so nobody votes. Vote again cleared the skip of Sam. Priya left the game after vote 1.
 const AG2_NOVOTE = {agenda:2, vote:2, stage:'resolve', skipped:['riders','voting'], kind:'player', disc:52, out:'kira', gone:['priya'], rows:[
   {id:'wren', st:'wait', mark:'argent'}, {id:'kira', st:'wait'}, {id:'sam', st:'wait'},
   {id:'jaz', st:'wait'}, {id:'tom', st:'skip', mark:'nekro'}]};
@@ -2327,7 +2327,7 @@ S.agendaSeatedVote = {t:'Agenda Phase — Seated Device, Own Vote', note:
  h:agendaScreen(AG2, SEATED)};
 
 S.agendaTie = {t:'Agenda Phase — Resolve a Tie', note:
- `Jaz's 3 votes made a <b>tie at 11</b>, so Resolve suggests nothing. Priya went home after her vote: her row stays, dimmed, with her ballot, and her 2 votes still count. An admin device can still change that ballot. The rules give the choice to the speaker, so the panel names Jaz, and the table taps Jaz's choice, Minister of Commerce. Any outcome stays open: a name in a ballot, a new name in the field, or Discarded, no outcome. <b>Vote again</b> shows on every Elect Other agenda, for Miscount Disclosed. It waits until the table picks an outcome. It keeps the chosen law as the outcome of this vote, and starts vote 2 of agenda 2 in Reveal, where the table taps the kind of the elected law. Vote again clears the skips and the order controls, and the extra vote is not a third agenda. This is the second agenda of the round, so the panel says <b>Ready your planets</b>, and Resolve ends the round.`,
+ `Jaz's 3 votes made a <b>tie at 11</b>, so Resolve suggests nothing. When a player leaves the game during a vote, the vote starts again without them, so no ballot of a player who left stays in the count. The rules give the choice to the speaker, so the panel names Jaz, and the table taps Jaz's choice, Minister of Commerce. Any outcome stays open: a name in a ballot, a new name in the field, or Discarded, no outcome. <b>Vote again</b> shows on every Elect Other agenda, for Miscount Disclosed. It waits until the table picks an outcome. It keeps the chosen law as the outcome of this vote, and starts vote 2 of agenda 2 in Reveal, where the table taps the kind of the elected law. Vote again clears the skips and the order controls, and the extra vote is not a third agenda. This is the second agenda of the round, so the panel says <b>Ready your planets</b>, and Resolve ends the round.`,
  mnote:
  `The same list on a narrow screen. Vote again, the ready line, and Resolve follow the names.`,
  h:agendaScreen(AG2_TIE)};

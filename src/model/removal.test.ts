@@ -151,7 +151,7 @@ describe('a player who leaves the game', () => {
     })
   })
 
-  it('moves the vote clock to the next voter when the voter leaves', () => {
+  it('starts the vote again when a voter leaves after a ballot', () => {
     const t = agendaTable()
     openVoting(t) // Wren, the Argent Flight, votes first
     t.wait(10 * SEC)
@@ -160,18 +160,19 @@ describe('a player who leaves the game', () => {
     t.act({ kind: 'playerRemoved', playerId: 'kira' })
     t.wait(7 * SEC)
     const view = t.view()
+    // Wren's ballot goes, and Wren votes first again. The earlier time stays.
     expect(voters(t)).toEqual([
-      ['wren', 'done'],
-      ['tom', 'now'],
+      ['wren', 'now'],
+      ['tom', 'waiting'],
       ['priya', 'waiting'],
       ['jaz', 'waiting'],
       ['sam', 'skipped'],
     ])
-    expect(view.timer).toMatchObject({ playerId: 'tom', elapsedMs: 7 * SEC })
+    expect(view.timer).toMatchObject({ playerId: 'wren', elapsedMs: 7 * SEC })
     expect(view.entries.filter((e) => e.kind === 'vote')).toMatchObject([
       { playerId: 'wren', durationMs: 10 * SEC },
       { playerId: 'kira', durationMs: 5 * SEC },
-      { playerId: 'tom', running: true },
+      { playerId: 'wren', running: true },
     ])
   })
 

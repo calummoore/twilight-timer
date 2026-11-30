@@ -88,6 +88,14 @@ Decisions:
 - 2026-11-30, Benjamin: the mockup of Milestone 1 "looks good". Go for
   Milestones 2 to 6. Milestone 2 and the model milestones run side by side,
   because they change different files and the plan holds the design.
+- 2026-11-30, Benjamin: review finding 2, a new option D. When a player
+  leaves during the vote of an agenda, after its first ballot, the vote
+  starts again: every ballot goes, and the first voter votes again. A
+  player who left is no outcome. Alternatives: A, Resolve accepts a player
+  who left with votes, B, Resolve refuses them and their votes stay, and C,
+  one model rule for the outcome players of a vote. Reason: a new vote among
+  the players in the game is fair, and no ballot then names a player who
+  left.
 
 Contract owners:
 

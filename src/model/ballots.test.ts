@@ -13,7 +13,7 @@ import {
   votes,
   voters,
 } from './test-agenda'
-import type { Table } from './test-table'
+import { olderVoteTable, playToAgenda, type Table } from './test-table'
 
 /**
  * Seats, clockwise: Jaz, Kira, Tom, Priya, Sam, Wren. Jaz is the speaker.
@@ -125,26 +125,51 @@ describe('the ballots of a vote', () => {
     expect(edit('wren', votes(FOR, 1))).toBe(false)
   })
 
-  it('keeps the row and the ballot of a voter who left the game', () => {
-    const t = agendaTable()
+  it('starts the vote again when a voter leaves, in the vote and in Resolve', () => {
+    for (const resolve of [false, true]) {
+      const name = resolve ? 'in Resolve' : 'in the vote'
+      const t = agendaTable()
+      openVoting(t, 'electPlayer')
+      cast(t, votes(player('priya'), 9)) // Wren
+      cast(t, votes(player('jaz'), 6)) // Kira
+      if (resolve) t.act({ kind: 'resolveOpened' })
+      expect(agenda(t).restartsOnLeave, name).toBe(true)
+      t.act({ kind: 'playerRemoved', playerId: 'priya' })
+      // No ballot stays, and the first voter votes again.
+      expect(voters(t), name).toEqual([
+        ['wren', 'now'],
+        ['kira', 'waiting'],
+        ['tom', 'waiting'],
+        ['jaz', 'waiting'],
+        ['sam', 'skipped'],
+      ])
+      expect(agenda(t).count, name).toMatchObject({ totals: [], leader: null })
+      // A player who left is no outcome.
+      const elect = {
+        kind: 'agendaResolved',
+        outcome: player('priya'),
+      } as const
+      expect(t.act(elect), name).toBe(false)
+      // Undo brings the player back with every ballot.
+      t.undo()
+      expect(agenda(t).count.leader, name).toEqual(player('priya'))
+    }
+  })
+
+  it('keeps the ballot of a voter who left in a game of an older build', () => {
+    const t = olderVoteTable()
+    playToAgenda(t)
     openVoting(t)
-    cast(t, votes(FOR, 9)) // Wren
-    cast(t, votes(AGAINST, 6)) // Kira
-    t.act({ kind: 'playerRemoved', playerId: 'wren' })
+    cast(t, votes(FOR, 9)) // Kira
+    cast(t, votes(AGAINST, 6)) // Tom
+    expect(agenda(t).restartsOnLeave).toBe(false)
+    t.act({ kind: 'playerRemoved', playerId: 'kira' })
     expect(agenda(t).voters[0]).toMatchObject({
-      playerId: 'wren',
+      playerId: 'kira',
       state: 'done',
       mark: 'left',
       ballot: votes(FOR, 9),
     })
-    // The ballot still counts, and the table can still change it.
     expect(agenda(t).count.leader).toEqual(FOR)
-    const bribe = {
-      kind: 'ballotSet',
-      playerId: 'wren',
-      ballot: votes(FOR, 4),
-    } as const
-    expect(t.act(bribe)).toBe(true)
-    expect(agenda(t).count.leader).toEqual(AGAINST)
   })
 })

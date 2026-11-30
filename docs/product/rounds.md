@@ -214,11 +214,14 @@ A removal applies at once, in any phase:
 - In a reaction window, a player who leaves counts as done. When the player
   who played the card leaves, their turn ends. The next turn starts when the
   window closes.
-- In the agenda phase, a ballot that they cast stays in the count. Their row
-  stays in the voting order of that agenda, dimmed and with no number, so that
-  the table sees the ballot and an admin device can still edit it. They are no
-  longer an outcome of Elect Player. Rejected: taking their ballot out of the
-  count, because no TI4 rule covers the case, and the table is the authority.
+- In the agenda phase, when the vote of an agenda has a ballot, the vote
+  starts again. Every ballot of that vote goes, and the first voter votes
+  again. The time of the earlier votes stays in the stats. The remove dialog
+  says so before the table confirms. A player who left is no longer an
+  outcome of Elect Player. Rejected: keeping the ballots, with the ballot of
+  the player who left or the votes for them, because no TI4 rule covers the
+  case, and a new vote among the players in the game is fair. A game saved by
+  a build before the vote tally keeps its ballots, as its build did.
 - When the speaker leaves, the token passes to the next player clockwise, the
   player on their left, as the TI4 rules say. The remove dialog names that
   player before the table confirms. Rejected: asking the table for the new

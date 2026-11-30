@@ -84,6 +84,14 @@ export function olderVoteLog(s: FoldState): boolean {
 }
 
 /**
+ * Whether a player who leaves now makes the vote start again: the vote has
+ * a ballot, which only Voting and Resolve hold, in a game of this build.
+ */
+export function voteRestartsOnLeave(s: FoldState, g: AgendaState): boolean {
+  return g.ballots.size > 0 && !olderVoteLog(s)
+}
+
+/**
  * The faction rule that acts on the votes of a player: the Argent Flight
  * votes first, and the Nekro Virus does not vote.
  */

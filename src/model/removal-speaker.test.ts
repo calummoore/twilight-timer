@@ -36,11 +36,11 @@ describe('a speaker who leaves the game', () => {
     cast(t) // Kira, on the speaker's left, votes now
     t.wait(5 * SEC)
     t.act({ kind: 'playerRemoved', playerId: 'jaz' })
-    // Kira holds the token now and votes last, so Tom votes now.
+    // Kira holds the token now and votes last. The vote starts again.
     expect(t.view().speakerId).toBe('kira')
     expect(voters(t)).toEqual([
-      ['wren', 'done'],
-      ['tom', 'now'],
+      ['wren', 'now'],
+      ['tom', 'waiting'],
       ['priya', 'waiting'],
       ['kira', 'waiting'],
       ['sam', 'skipped'],
@@ -48,7 +48,7 @@ describe('a speaker who leaves the game', () => {
     expect(t.view().entries.filter((e) => e.kind === 'vote')).toMatchObject([
       { playerId: 'wren', durationMs: 2 * SEC, running: false },
       { playerId: 'kira', durationMs: 5 * SEC, running: false },
-      { playerId: 'tom', running: true },
+      { playerId: 'wren', running: true },
     ])
   })
 

@@ -65,6 +65,11 @@ export function GameOverlays(props: {
           speakerId={g.speakerId}
           pickOrder={g.pickOrder}
           voteOrder={g.voteOrder}
+          restartsAgenda={
+            g.view.phase === 'agenda' && g.view.restartsOnLeave
+              ? g.view.agenda
+              : null
+          }
           received={props.received}
           canUndo={rights.admin && g.canUndo}
           maySpeaker={(playerId) =>

@@ -122,8 +122,9 @@ the two faction rules.
 When the current voter moves or is skipped, the vote clock of that voter
 stops, and the vote clock of the new current voter starts, as for a seat move.
 A speaker move or a seat move derives the order again. The order changes of
-the current agenda stay. A player who leaves drops out of the order, and a
-ballot that they cast stays, as [Players who leave](rounds.md#players-who-leave) says.
+the current agenda stay. A player who leaves drops out of the order. When
+the vote has a ballot, it starts again, as
+[Players who leave](rounds.md#players-who-leave) says.
 
 The row of each voter that a rule or a control moved or skipped says why. A
 skipped voter keeps their row at the end of the order, with no number. A skip

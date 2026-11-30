@@ -120,9 +120,12 @@ export interface AgendaView {
   outcomeKind: OutcomeKind | null
   /** After Vote again: the law of the vote before, which this vote is on. */
   revoteOn: Outcome | null
+  /** Whether a player who leaves now makes the vote start again. */
+  restartsOnLeave: boolean
   /**
    * The voters who voted, in the order of their votes, then the order of the
-   * vote, then the skipped voters. A player who left keeps the row of a vote.
+   * vote, then the skipped voters. In a game of an older build, a player who
+   * left keeps the row of a vote.
    */
   voters: VoterRow[]
   count: VoteCount

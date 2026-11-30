@@ -1,5 +1,10 @@
 import { AGENDA_STAGES, countBallots, type Ballot } from './agenda'
-import { factionRule, voteQueue, type AgendaState } from './agenda-state'
+import {
+  factionRule,
+  voteQueue,
+  voteRestartsOnLeave,
+  type AgendaState,
+} from './agenda-state'
 import type { FoldState } from './fold-state'
 import { voteOrder } from './orders'
 import type { Entry } from './types'
@@ -51,6 +56,7 @@ export function agendaView(
     ),
     outcomeKind: g.outcomeKind,
     revoteOn: g.revoteOn,
+    restartsOnLeave: voteRestartsOnLeave(s, g),
     voters: [
       ...[...g.ballots].map(([id, ballot]) => row(id, 'done', ballot)),
       ...queue.map((id) => row(id, id === votingId ? 'now' : 'waiting', null)),

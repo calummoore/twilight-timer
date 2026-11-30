@@ -1,6 +1,13 @@
+import { voteRestartsOnLeave } from './agenda-state'
 import { tokenOwner } from './fold-orders'
 import { endReaction, endSuspendedTurn } from './fold-reaction'
-import { close, followOrder, nextTurn, type FoldState } from './fold-state'
+import {
+  close,
+  followOrder,
+  nextTurn,
+  openVoteSegment,
+  type FoldState,
+} from './fold-state'
 import { leftOf } from './orders'
 
 /**
@@ -26,6 +33,7 @@ export function removePlayer(
     // The token goes back to the Naalu player, or out of the game with them.
     if (id === s.naaluTokenHolderId) s.naaluTokenHolderId = tokenOwner(s)
   }
+  restartVote(s, ms, wall)
   if (s.reaction) leaveReaction(s, id, ms, wall)
   else if (s.phase === 'action' && s.activeId === id) {
     close(s, ms, wall)
@@ -33,6 +41,20 @@ export function removePlayer(
   }
   followOrder(s, ms, wall)
   return true
+}
+
+/**
+ * A player who leaves after the first ballot of a vote makes the vote start
+ * again: every ballot goes, and the first voter votes. So no ballot names a
+ * player who left, and none comes from one. The time of the earlier votes
+ * stays. A game of an older build keeps its ballots, as its build did.
+ */
+function restartVote(s: FoldState, ms: number, wall: number): void {
+  const g = s.agenda
+  if (!g || !voteRestartsOnLeave(s, g)) return
+  close(s, ms, wall)
+  g.ballots.clear()
+  openVoteSegment(s, ms)
 }
 
 /**

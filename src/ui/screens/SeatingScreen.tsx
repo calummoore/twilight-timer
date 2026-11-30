@@ -19,6 +19,8 @@ export function SeatingScreen(props: {
   speakerId: string
   pickOrder: string[]
   voteOrder: string[]
+  /** The agenda whose vote starts again when a player leaves now, or null. */
+  restartsAgenda: number | null
   /** The game of the latest state message, which ends a move that waits. */
   received: Game
   canUndo: boolean
@@ -161,6 +163,7 @@ export function SeatingScreen(props: {
         <RemovePlayerDialog
           players={props.players.filter((p) => props.seated.includes(p.id))}
           speakerId={props.speakerId}
+          restartsAgenda={props.restartsAgenda}
           onRemove={(playerId) => {
             setRemoving(false)
             props.onRemove(playerId)

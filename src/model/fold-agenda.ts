@@ -107,7 +107,9 @@ export function stepStage(s: FoldState, a: StageAction, ms: number): boolean {
  */
 function resolves(s: FoldState, g: AgendaState, outcome: Resolution): boolean {
   return (
-    outcome.kind === 'discarded' || fitsKind(outcome, g.outcomeKind, s.ring)
+    outcome.kind === 'discarded' ||
+    // A player who left is no outcome. A game of an older build kept them.
+    fitsKind(outcome, g.outcomeKind, olderVoteLog(s) ? s.ring : s.seats)
   )
 }
 
