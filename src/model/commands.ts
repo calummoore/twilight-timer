@@ -4,7 +4,7 @@ import type { LimitSettings } from './settings'
 import type {
   ActionInput,
   Game,
-  Limits,
+  LimitsChange,
   Pause,
   PauseReason,
   Player,
@@ -18,7 +18,7 @@ export function startGame(
   now: number,
 ): Game {
   return {
-    version: 8,
+    version: 9,
     startedAt: now,
     players,
     firstSpeakerId: speakerId,
@@ -27,9 +27,7 @@ export function startGame(
     actions: [],
     pauses: [],
     voids: [],
-    limitsLog: [
-      { at: now, enforce: settings.enforceLimits, limits: settings.limits },
-    ],
+    limitsLog: [limitsChange(settings, now)],
   }
 }
 
@@ -114,15 +112,22 @@ function endRanges(ranges: readonly ReasonRange[], at: number): ReasonRange[] {
   return ranges.map((r) => (r.to === null ? { ...r, to: at } : r))
 }
 
-/** Limits apply from now on. Closed entries keep the limit of their time. */
+/**
+ * Limits apply from now on. Closed entries keep the limit of their time. The
+ * chess clock counts the whole game, also the time before the change.
+ */
 export function setLimits(
   game: Game,
-  enforce: boolean,
-  limits: Limits,
+  settings: LimitSettings,
   now: number,
 ): Game {
   return {
     ...game,
-    limitsLog: [...game.limitsLog, { at: now, enforce, limits }],
+    limitsLog: [...game.limitsLog, limitsChange(settings, now)],
   }
+}
+
+function limitsChange(settings: LimitSettings, at: number): LimitsChange {
+  const { enforceLimits, limits, chessClock } = settings
+  return { at, enforce: enforceLimits, limits, chessClock }
 }

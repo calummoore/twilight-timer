@@ -1,3 +1,4 @@
+import type { ChessClockView } from '../../model/chess-clock'
 import { factionName } from '../../model/factions'
 import { cardName } from '../../model/rules'
 import type { Player } from '../../model/types'
@@ -21,6 +22,8 @@ export function ReactionOverlay(props: {
   const byId = new Map(game.players.map((p) => [p.id, p]))
   const by = byId.get(r.byId)
   const seated = game.seated.includes(r.byId)
+  // The chess clocks that run during the window show on the tiles.
+  const chess = game.chessClock
   const time = timerText(r.elapsedMs, r.limitMs, true)
 
   return (
@@ -97,7 +100,15 @@ export function ReactionOverlay(props: {
                   <i />
                   {p?.name}
                 </div>
-                <div className="fc">{p && factionName(p.factionId)}</div>
+                <div className="fc">
+                  {p && factionName(p.factionId)}
+                  {chess?.clock.reactions && (
+                    <span className="num">
+                      {' · '}
+                      {chessText(chess, tile.playerId)}
+                    </span>
+                  )}
+                </div>
                 {tile.tookMs !== null ? (
                   <>
                     <div className="st">✓ Done</div>
@@ -164,6 +175,13 @@ export function ReactionOverlay(props: {
       </div>
     </>
   )
+}
+
+/** "33:10 left", or "+0:12 over" past the chess clock of a player. */
+function chessText(chess: ChessClockView, playerId: string): string {
+  const used = chess.usedMs[playerId] ?? 0
+  const { text, over } = timerText(used, chess.clock.ms, true)
+  return `${text} ${over ? 'over' : 'left'}`
 }
 
 /** The line under the window clock. Past the limit, the window stays open. */

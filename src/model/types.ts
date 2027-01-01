@@ -40,11 +40,31 @@ export interface TimerLimit {
 }
 export type Limits = Record<TimerKey, TimerLimit>
 
-/** Time-limit settings in force from `at` (wall-clock ms) onwards. */
+/**
+ * One total for each player for the whole game. A player's turns always use
+ * it, and the table chooses what else does.
+ */
+export interface ChessClock {
+  on: boolean
+  /** The time of each player. */
+  ms: number
+  /** The player's strategy picks use it. */
+  picks: boolean
+  /** The player's agenda votes use it. */
+  votes: boolean
+  /** The player's time to mark done in reaction windows uses it. */
+  reactions: boolean
+}
+
+/**
+ * Time-limit settings in force from `at` (wall-clock ms) onwards. The chess
+ * clock of the last change applies to the whole game.
+ */
 export interface LimitsChange {
   at: number
   enforce: boolean
   limits: Limits
+  chessClock: ChessClock
 }
 
 /** A wall-clock range that is charged to nobody: a pause or undone time. */
@@ -108,7 +128,7 @@ export type ActionInput = Action extends infer A
  * Undo pops the last action.
  */
 export interface Game {
-  version: 8
+  version: 9
   startedAt: number
   /** Seat order at the start, clockwise. Seat moves change it later. */
   players: Player[]

@@ -30,9 +30,11 @@ describe('storage', () => {
     const key = 'ti4tempo.settings.v1'
     // Settings from a build before the expansions turn every expansion on.
     store.data.set(key, JSON.stringify({ enforceLimits: true }))
+    // So do settings from a build before the chess clock, which leave it off.
     expect(loadSettings(store)).toMatchObject({
       enforceLimits: true,
       expansions: { pok: true, te: true, keleres: true },
+      chessClock: { on: false },
     })
     const chosen = { pok: true, te: false, keleres: false }
     saveSettings(store, { ...DEFAULT_SETTINGS, expansions: chosen })

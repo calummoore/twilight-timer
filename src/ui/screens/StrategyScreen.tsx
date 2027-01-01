@@ -3,7 +3,7 @@ import { STRATEGY_CARDS } from '../../model/rules'
 import type { GameView, PhaseView } from '../../model/view'
 import { pc } from '../colour'
 import { WaitLabel } from '../controls'
-import { plural, timerText } from '../format'
+import { playerTimerText, plural } from '../format'
 import type { Rights } from '../rights'
 import { NaaluTokenPicker } from './NaaluTokenPicker'
 
@@ -29,7 +29,7 @@ export function StrategyScreen(props: {
   // With two cards each, the picker already holds one in the second round.
   const second = !!picker && Object.values(view.owners).includes(picker.id)
   const timer = game.timer?.kind === 'pick' ? game.timer : null
-  const clock = timer ? timerText(timer.elapsedMs, timer.limitMs, true) : null
+  const clock = timer ? playerTimerText(timer) : null
   // The token button shows only while the Naalu player is in the game.
   const owner = byId.get(view.naaluTokenOwnerId ?? '')
   const holder = byId.get(view.naaluTokenHolderId ?? '')

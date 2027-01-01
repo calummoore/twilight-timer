@@ -4,7 +4,7 @@ import type { ActionInput } from '../../model/types'
 import type { GameView, PhaseView } from '../../model/view'
 import { pc } from '../colour'
 import { Dialog, WaitLabel } from '../controls'
-import { clock } from '../format'
+import { clock, timerText } from '../format'
 import { isOver, useConfirm } from '../hooks'
 import { whose, type Rights } from '../rights'
 import { InitiativeRail } from './InitiativeRail'
@@ -42,7 +42,15 @@ export function ActionScreen(props: {
   const turn = game.timer?.kind === 'turn' ? game.timer : null
   const turnMs = view.reaction?.turnMs ?? battle?.turnMs ?? turn?.elapsedMs ?? 0
   const limitMs = turn?.limitMs ?? null
-  const over = isOver(turn)
+  // With a chess clock, the large clock is the time left for the game.
+  const chess = game.chessClock
+  const totalTimeMs = chess?.clock.ms ?? 0
+  const usedMs = chess?.usedMs[view.activeId] ?? 0
+  const left = chess && timerText(usedMs, totalTimeMs, true)
+  const over = left ? !battle && left.over : isOver(turn)
+  const bigClock = battle
+    ? clock(battle.elapsedMs)
+    : (left?.text ?? clock(turnMs))
   const totalMs =
     view.rail.find((r) => r.playerId === view.activeId)?.totalMs ?? 0
   // At 3 or 4 players, each card has its own button.
@@ -61,14 +69,18 @@ export function ActionScreen(props: {
   return (
     <div className="body">
       <div
-        className={`hero ${battle ? 'battle' : over ? 'over' : ''}`}
+        className={`hero ${chess ? 'chess' : ''} ${battle ? 'battle' : over ? 'over' : ''}`}
         style={pc(player?.colour)}
       >
         {props.alarming && turn && (
           <div className="alarm">
             <span className="ico">🔔</span>
             <div style={{ flex: 1 }}>
-              <div className="b">TURN LIMIT EXCEEDED</div>
+              <div className="b">
+                {chess
+                  ? `${player?.name.toUpperCase()} IS OUT OF TIME`
+                  : 'TURN LIMIT EXCEEDED'}
+              </div>
               <div className="s">
                 The clock is counting overtime. Nothing has ended.
               </div>
@@ -91,11 +103,21 @@ export function ActionScreen(props: {
             <div className="l">Initiative</div>
           </div>
         </div>
-        <div className="bigclock num">{clock(battle?.elapsedMs ?? turnMs)}</div>
+        <div
+          className="bigclock num"
+          style={chess ? { '--len': bigClock.length } : undefined}
+        >
+          {bigClock}
+        </div>
         {battle ? (
           <div className="clock-sub">
             ⚔ Battle · {whose(player?.name, 'turn clock')} stopped at{' '}
             <b>{clock(turnMs)}</b>
+          </div>
+        ) : chess ? (
+          <div className="clock-sub">
+            {over ? <b>counting overtime</b> : 'left for the game'} · turn{' '}
+            {view.turnNumber} this round <b>{clock(turnMs)}</b>
           </div>
         ) : (
           <div className="clock-sub">
@@ -108,6 +130,25 @@ export function ActionScreen(props: {
               </>
             )}
           </div>
+        )}
+        {chess && !battle && (
+          <>
+            <div className="limitbar">
+              <i
+                style={{
+                  width: `${over ? 100 : (1 - usedMs / totalTimeMs) * 100}%`,
+                }}
+              />
+            </div>
+            <div className="limitrow">
+              <span>{clock(totalTimeMs)} each for the game</span>
+              <span>
+                {over
+                  ? `Over by ${clock(usedMs - totalTimeMs)}`
+                  : `${clock(usedMs)} used`}
+              </span>
+            </div>
+          </>
         )}
         {limitMs !== null && (
           <>

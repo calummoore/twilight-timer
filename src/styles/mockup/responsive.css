@@ -51,6 +51,7 @@
   .grow{flex:none}
   .hero{min-height:auto}
   .hero .bigclock{margin:20px 0 0; font-size:clamp(84px, 26cqw, 186px)}
+  .hero.chess .bigclock{--fit:calc((100cqw - 92px) / (var(--len) * .53)); font-size:min(186px, 26cqw, var(--fit))}
   .rail, .rail-b{overflow:visible; min-height:auto}
   .rail-b{flex:none}
   .rw{inset:calc(var(--top-h, 135px) + 12px) 24px 20px}
@@ -81,6 +82,7 @@
   .content, .body, .scroll{overflow:visible; min-height:auto}
   .hero{min-height:auto}
   .hero .bigclock{margin-top:20px; font-size:clamp(64px, min(24cqh, 26cqw), 186px)}
+  .hero.chess .bigclock{font-size:min(186px, max(64px, 24cqh), 26cqw, var(--fit))}
   .top.game{position:sticky; top:0; z-index:5; background:rgba(5,7,11,.94); backdrop-filter:blur(10px)}
 }
 /* A phone held sideways: the fields get 16 px text, as on an upright phone. */
@@ -282,6 +284,7 @@
   .set-row .tog{grid-area:tog}
   .set-row .ctl{grid-area:ctl; align-self:center}
   .set-row .stepper{width:128px}
+  .chess-set .stepper{width:150px}
 
   /* speaker and seating */
   .ringwrap .seatnode{width:min(84px, 21cqw); padding:13px 5px 7px}

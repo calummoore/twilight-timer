@@ -26,7 +26,7 @@ import type { Game } from './types'
  * `room-storage.ts` reads.
  */
 export interface Room {
-  version: 3
+  version: 4
   code: string
   /** Grows with every change, so that a tap on an older state does nothing. */
   revision: number
@@ -58,7 +58,7 @@ export type Outcome = { room: Room } | { rejected: Rejection }
  */
 export function newRoom(code: string, setup: Setup, token: string): Room {
   return {
-    version: 3,
+    version: 4,
     code,
     revision: 0,
     setup,
@@ -123,10 +123,10 @@ function change(
     case 'start':
       return applyStart(room, now)
     case 'limits': {
-      const { enforceLimits, limits } = command
-      if (!game)
-        return { ...room, setup: { ...room.setup, enforceLimits, limits } }
-      return withGame(room, setLimits(game, enforceLimits, limits, now))
+      const { enforceLimits, limits, chessClock } = command
+      const settings = { enforceLimits, limits, chessClock }
+      if (!game) return { ...room, setup: { ...room.setup, ...settings } }
+      return withGame(room, setLimits(game, settings, now))
     }
     case 'act':
       return withGame(room, game && act(game, command.input, now))

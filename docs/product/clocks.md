@@ -109,6 +109,45 @@ Configurable limits: turn, reaction window, agenda discussion, per-player vote,
 status phase, strategy pick. Each is independently on/off with its own duration,
 under a master "enforce time limits" switch.
 
+## The chess clock
+
+The **chess clock** gives each player one total time for the whole game. It is
+**off by default**, with a switch of its own under "enforce time limits". While
+it is off, no game screen shows it. The time is the same for every player. It
+starts at 45 minutes and changes in steps of 5 minutes, from 5 minutes to
+5 hours. Rejected: a third choice in place of the "enforce time limits" switch,
+because a game without the chess clock must look as it did before.
+
+A player's turns always use their time. The table chooses what else does:
+
+- **Strategy picks**, on by default.
+- **Agenda votes**, on by default.
+- **Reaction windows**, off by default. The time of each player who responds
+  runs until they mark done, so several clocks can run at once. The player of
+  the strategy card uses no time in the window.
+
+Battles and pauses use nobody's time. Undo gives the time back.
+
+On the action screen, the large clock counts down the time that the active
+player has left, and the line under it shows the time of the turn. The rail
+shows the time left of every player. The pick clock and the vote clock show the
+time left when they use it, and the tiles of a reaction window do too. Rejected:
+the turn as the large clock, because the time left is then harder to read across
+a table.
+
+At zero, the chess clock expires softly, as every limit does. The alarm sounds
+once for the player, the clock turns red and counts overtime, and nothing ends.
+The overtime counts in the round summary and in the post-game stats. Rejected:
+ending the turn at zero, because the table decides what happens.
+
+The chess clock takes the place of the turn limit, and of the pick and vote
+limits while it counts picks and votes. The limits of the table timers stay.
+
+An admin device can change the chess clock during the game. The change applies
+to the whole game: the time that players already used counts.
+
+A game saved by a build without the chess clock has it off.
+
 ## Pauses
 
 The table can pause the whole game from the top bar: for food, a phone call, or

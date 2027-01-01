@@ -1,3 +1,4 @@
+import { countsKind, usedTimes, type ChessClockView } from './chess-clock'
 import { canUndo } from './commands'
 import { foldGame } from './fold'
 import { currentPicker, tokenOwner, turnOrder } from './fold-orders'
@@ -12,6 +13,7 @@ import { pickOrder, voteOrder } from './orders'
 import { gameTimeMs, openPause, reasonTotals } from './pauses'
 import { playersOf } from './ring'
 import { POLITICS, STRATEGY_CARDS, cardsEach } from './rules'
+import { limitsNow } from './settings'
 import { entryClock, mergeIntervals } from './time'
 import type { Entry, Game } from './types'
 import type {
@@ -33,6 +35,10 @@ export function derive(game: Game, now: number): GameView {
   expireReaction(s, ms)
   const entries = [...s.entries, ...runningEntries(s, ms, now)]
   const reasons = reasonTotals(game.pauses, now)
+  const { chessClock: clock } = limitsNow(game.limitsLog)
+  const chessClock = clock.on
+    ? { clock, usedMs: usedTimes(clock, entries) }
+    : null
   return {
     round: s.round,
     players: playersOf(game, s.ring),
@@ -47,7 +53,8 @@ export function derive(game: Game, now: number): GameView {
     pause: openPause(game.pauses, now),
     reasonTotals: reasons,
     canUndo: canUndo(game),
-    timer: timerView(s, ms, now),
+    timer: timerView(s, ms, now, chessClock),
+    chessClock,
     entries,
     view: phaseView(s, entries, ms),
   }
@@ -63,7 +70,12 @@ function runningEntries(s: FoldState, ms: number, now: number): Entry[] {
   return out
 }
 
-function timerView(s: FoldState, ms: number, now: number): TimerView | null {
+function timerView(
+  s: FoldState,
+  ms: number,
+  now: number,
+  chess: ChessClockView | null,
+): TimerView | null {
   const r = s.reaction
   if (r) {
     return {
@@ -72,6 +84,7 @@ function timerView(s: FoldState, ms: number, now: number): TimerView | null {
       playerId: null,
       elapsedMs: ms - r.startMs,
       limitMs: r.limitMs === null ? null : r.limitMs + r.extraMs,
+      chess: null,
     }
   }
   const seg = s.segment
@@ -83,6 +96,13 @@ function timerView(s: FoldState, ms: number, now: number): TimerView | null {
     playerId: seg.playerId,
     elapsedMs: entry.durationMs,
     limitMs: entry.limitMs,
+    chess:
+      chess && seg.playerId !== null && countsKind(chess.clock, seg.kind)
+        ? {
+            usedMs: chess.usedMs[seg.playerId] ?? 0,
+            totalMs: chess.clock.ms,
+          }
+        : null,
   }
 }
 

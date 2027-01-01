@@ -5,7 +5,14 @@ import { limitsNow, type Settings } from '../model/settings'
 import type { ActionInput, Game } from '../model/types'
 import { NetBar } from './controls'
 import { GameOverlays } from './GameOverlays'
-import { useAlarm, useClock, useConfirm, useHeight, useWakeLock } from './hooks'
+import {
+  useAlarm,
+  useClock,
+  useClockAlarm,
+  useConfirm,
+  useHeight,
+  useWakeLock,
+} from './hooks'
 import { rightsOf } from './rights'
 import { ActionScreen } from './screens/ActionScreen'
 import { AgendaScreen } from './screens/AgendaScreen'
@@ -49,7 +56,9 @@ export function GameScreen(props: {
   const g = derive(props.game, deviceNow + props.offset)
   const rights = rightsOf(props.device, g, props.connected)
   const { alarming, silence } = useAlarm(g.timer, props.settings)
-  useWakeLock(props.settings.keepAwake && g.view.phase !== 'ended')
+  const ended = g.view.phase === 'ended'
+  const clockAlarm = useClockAlarm(ended ? null : g.chessClock, props.settings)
+  useWakeLock(props.settings.keepAwake && !ended)
 
   const { send } = props
   const dispatch = (input: ActionInput) => send({ type: 'act', input })
@@ -94,8 +103,10 @@ export function GameScreen(props: {
             revision={props.revision}
             rights={rights}
             showCumulative={props.settings.showCumulative}
-            alarming={alarming}
-            onSilence={silence}
+            alarming={g.chessClock ? clockAlarm.alarming(v.activeId) : alarming}
+            onSilence={() =>
+              g.chessClock ? clockAlarm.silence(v.activeId) : silence()
+            }
             onEndTurn={() => dispatch({ kind: 'turnEnded' })}
             onStartBattle={() => dispatch({ kind: 'battleStarted' })}
             onEndBattle={() => dispatch({ kind: 'battleEnded' })}

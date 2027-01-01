@@ -1,5 +1,6 @@
+import { clockOvertimes } from './chess-clock'
 import { gameTimeMs } from './pauses'
-import type { Departure, Entry, Player } from './types'
+import type { ChessClock, Departure, Entry, Player } from './types'
 import type { GameView } from './view'
 
 export interface PlayerRoundStats {
@@ -38,11 +39,11 @@ export interface PlayerGameStats {
   worstMs: number
   /** The battles in the player's turns, which no turn time counts. */
   battleMs: number
-  /** Entries of any kind that passed their limit: turns, picks, and votes. */
+  /** Limits passed: of turns, picks, and votes, and the chess clock. */
   overLimitCount: number
   /** Overtime on the player's own turns only. */
   turnOvertimeMs: number
-  /** Overtime on every limit: turns, picks, and votes. */
+  /** Overtime on every limit: turns, picks, votes, and the chess clock. */
   limitOvertimeMs: number
   reactionMs: number
   /** Share of all own-turn time, from 0 to 1. */
@@ -93,15 +94,30 @@ export function playersOfRound(
     .filter((id) => (leftIn.get(id) ?? round) >= round)
 }
 
+/** The stats of one round. `chess` is the chess clock that is on, or null. */
 export function roundStats(
   entries: readonly Entry[],
   round: number,
   playerIds: readonly string[],
+  chess: ChessClock | null = null,
 ): RoundStats {
   const mine = entries.filter((e) => e.round === round && e.phase !== 'summary')
   const turns = mine.filter((e) => e.kind === 'turn')
   const windows = mine.filter((e) => e.kind === 'reaction')
   const battles = mine.filter((e) => e.kind === 'battle')
+  // The overtime on the chess clocks that the round added.
+  const before = clockOvertimes(
+    chess,
+    entries.filter((e) => e.round < round),
+  )
+  const late = Object.entries(
+    clockOvertimes(
+      chess,
+      entries.filter((e) => e.round <= round),
+    ),
+  )
+    .map(([id, ms]) => ms - (before[id] ?? 0))
+    .filter((ms) => ms > 0)
   return {
     round,
     lengthMs: sum(mine),
@@ -113,8 +129,8 @@ export function roundStats(
     battleCount: battles.length,
     statusMs: sum(mine.filter((e) => e.phase === 'status')),
     agendaMs: sum(mine.filter((e) => e.phase === 'agenda')),
-    overtimeMs: overtime(mine),
-    overLimitCount: mine.filter((e) => e.overtimeMs > 0).length,
+    overtimeMs: overtime(mine) + total(late),
+    overLimitCount: mine.filter((e) => e.overtimeMs > 0).length + late.length,
     players: playerIds
       .map((playerId) => {
         const own = turns.filter((e) => e.playerId === playerId)
@@ -138,19 +154,26 @@ export function postGameStats(game: GameView): GameStats {
     game.entries,
     game.players.map((p) => p.id),
     gameTimeMs(game.reasonTotals),
+    game.chessClock?.clock ?? null,
   )
 }
 
-/** Stats for the whole game. `ruleCheckMs` is the rule-check time, also game time. */
+/**
+ * Stats for the whole game. `ruleCheckMs` is the rule-check time, also game
+ * time, and `chess` is the chess clock that is on, or null. A player past
+ * their chess clock is over one limit.
+ */
 export function gameStats(
   entries: readonly Entry[],
   playerIds: readonly string[],
   ruleCheckMs = 0,
+  chess: ChessClock | null = null,
 ): GameStats {
   const turns = entries.filter((e) => e.kind === 'turn')
   const windows = entries.filter((e) => e.kind === 'reaction')
   const battles = entries.filter((e) => e.kind === 'battle')
   const turnsMs = sum(turns)
+  const late = clockOvertimes(chess, entries)
   const rounds = Math.max(0, ...entries.map((e) => e.round))
   const roundLengths = Array.from({ length: rounds }, (_, i) => ({
     round: i + 1,
@@ -163,8 +186,9 @@ export function gameStats(
     reactionCount: windows.length,
     battleCount: battles.length,
     averageTurnMs: turns.length ? turnsMs / turns.length : 0,
-    overtimeMs: overtime(entries),
-    overLimitCount: entries.filter((e) => e.overtimeMs > 0).length,
+    overtimeMs: overtime(entries) + total(Object.values(late)),
+    overLimitCount:
+      entries.filter((e) => e.overtimeMs > 0).length + Object.keys(late).length,
     longestRound: roundLengths.reduce<GameStats['longestRound']>(
       (best, r) => (!best || r.lengthMs > best.lengthMs ? r : best),
       null,
@@ -191,9 +215,11 @@ export function gameStats(
           averageMs: own.length ? turnMs / own.length : 0,
           worstMs: Math.max(0, ...own.map((e) => e.durationMs)),
           battleMs: sum(battles.filter((e) => e.playerId === playerId)),
-          overLimitCount: mineAll.filter((e) => e.overtimeMs > 0).length,
+          overLimitCount:
+            mineAll.filter((e) => e.overtimeMs > 0).length +
+            (late[playerId] ? 1 : 0),
           turnOvertimeMs: overtime(own),
-          limitOvertimeMs: overtime(mineAll),
+          limitOvertimeMs: overtime(mineAll) + (late[playerId] ?? 0),
           reactionMs: reactionTime(windows, playerId),
           share: turnsMs ? turnMs / turnsMs : 0,
         }
@@ -213,6 +239,10 @@ export function gameStats(
 
 function sum(entries: readonly Entry[]): number {
   return entries.reduce((total, e) => total + e.durationMs, 0)
+}
+
+function total(times: readonly number[]): number {
+  return times.reduce((all, ms) => all + ms, 0)
 }
 
 function overtime(entries: readonly Entry[]): number {

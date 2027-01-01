@@ -21,12 +21,19 @@ export function SetupRoute(props: {
 }) {
   const [creating, setCreating] = useState(false)
   const [failure, setFailure] = useState<CreateFailure | null>(null)
-  const { enforceLimits, limits } = props.settings
+  const { enforceLimits, limits, chessClock } = props.settings
 
   const create = async (players: Seat[], speakerId: string) => {
     setCreating(true)
     const { expansions } = props.settings
-    const setup = { players, speakerId, expansions, enforceLimits, limits }
+    const setup = {
+      players,
+      speakerId,
+      expansions,
+      enforceLimits,
+      limits,
+      chessClock,
+    }
     const created = await createGame({
       token: props.token,
       build: BUILD,

@@ -5,6 +5,7 @@ import {
   useState,
   type RefCallback,
 } from 'react'
+import type { ChessClockView } from '../model/chess-clock'
 import type { Settings } from '../model/settings'
 import type { Game } from '../model/types'
 import type { TimerView } from '../model/view'
@@ -118,5 +119,35 @@ export function useAlarm(timer: TimerView | null, settings: Settings) {
   return {
     alarming: over && key !== silenced,
     silence: () => setSilenced(key),
+  }
+}
+
+/**
+ * Sounds the alarm once for each player who runs out of time on the chess
+ * clock. A player who was out of time when the page opened makes no sound.
+ */
+export function useClockAlarm(
+  chess: ChessClockView | null,
+  settings: Settings,
+) {
+  const totalMs = chess?.clock.ms ?? 0
+  // One value, so that the effect runs only when the players change.
+  const out = Object.entries(chess?.usedMs ?? {})
+    .flatMap(([id, ms]) => (ms > totalMs ? [id] : []))
+    .join('\n')
+  const heard = useRef(out)
+  const [silenced, setSilenced] = useState<readonly string[]>([])
+  // A change of the total makes the banner show again.
+  const key = (id: string) => `${id}:${totalMs}`
+  useEffect(() => {
+    const before = new Set(heard.current.split('\n'))
+    heard.current = out
+    const late = out.split('\n').some((id) => id !== '' && !before.has(id))
+    if (late && settings.alarmOn) playAlarm(settings.alarmSound)
+  }, [out, settings.alarmOn, settings.alarmSound])
+  return {
+    alarming: (id: string) =>
+      out.split('\n').includes(id) && !silenced.includes(key(id)),
+    silence: (id: string) => setSilenced((ids) => [...ids, key(id)]),
   }
 }

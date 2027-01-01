@@ -1,5 +1,10 @@
 import { isFields } from './parse-fields'
-import { parseActionInput, parseLimits, parseSeatValues } from './parse-parts'
+import {
+  parseActionInput,
+  parseChessClock,
+  parseLimits,
+  parseSeatValues,
+} from './parse-parts'
 import type { Command } from './protocol'
 import { PAUSE_REASONS } from './types'
 
@@ -41,9 +46,10 @@ export function parseCommand(raw: unknown): Command | null {
     }
     case 'limits': {
       const limits = parseLimits(raw.limits)
+      const chessClock = parseChessClock(raw.chessClock)
       const { enforceLimits } = raw
-      return limits && typeof enforceLimits === 'boolean'
-        ? { type: raw.type, enforceLimits, limits }
+      return limits && chessClock && typeof enforceLimits === 'boolean'
+        ? { type: raw.type, enforceLimits, limits, chessClock }
         : null
     }
     case 'start':
