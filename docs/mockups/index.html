@@ -764,13 +764,13 @@ kbd{background:var(--panel2); border:1px solid var(--line2); border-radius:4px; 
 
 /* ─────────── the post-game stats: up to 1100 px wide ─────────── */
 /* The player table has seven columns. Up to 1100 px, its cells move closer, and up to 1010 px, the side column goes
-   under it, so that no figure is cut off. */
-@container app (max-width: 1100px){
+   under it, so that no figure is cut off. The other screens with a split keep it. */
+@container app (min-width: 901px) and (max-width: 1100px){
   .tbl th, .tbl td{padding-left:8px; padding-right:8px}
 }
 @container app (max-width: 1010px){
-  .split{grid-template-columns:minmax(0,1fr)}
-  .split .grow{flex:none}
+  .content > .split{grid-template-columns:minmax(0,1fr)}
+  .content > .split .grow{flex:none}
 }
 
 /* ─────────── narrow: an upright iPad or a phone ─────────── */
@@ -783,6 +783,7 @@ kbd{background:var(--panel2); border:1px solid var(--line2); border-radius:4px; 
   .lay > .open-wait{flex:1 0 auto}
   .content, .body, .scroll{overflow:visible; min-height:auto}
   .body{grid-template-columns:1fr; padding:14px 16px 18px}
+  .split{grid-template-columns:minmax(0,1fr)}
   .grow{flex:none}
   .hero{min-height:auto}
   .hero .bigclock{margin:20px 0 0; font-size:clamp(84px, 26cqw, 186px)}
