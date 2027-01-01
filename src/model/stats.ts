@@ -20,6 +20,9 @@ export interface RoundStats {
   actionMs: number
   reactionMs: number
   reactionCount: number
+  /** The battles in the turns of the round, which no turn time counts. */
+  battleMs: number
+  battleCount: number
   statusMs: number
   agendaMs: number
   overtimeMs: number
@@ -33,6 +36,8 @@ export interface PlayerGameStats {
   turns: number
   averageMs: number
   worstMs: number
+  /** The battles in the player's turns, which no turn time counts. */
+  battleMs: number
   /** Entries of any kind that passed their limit: turns, picks, and votes. */
   overLimitCount: number
   /** Overtime on the player's own turns only. */
@@ -56,6 +61,7 @@ export interface GameStats {
   rounds: number
   turns: number
   reactionCount: number
+  battleCount: number
   averageTurnMs: number
   overtimeMs: number
   overLimitCount: number
@@ -63,6 +69,7 @@ export interface GameStats {
   phases: {
     turnsMs: number
     reactionMs: number
+    battleMs: number
     /** Game time that no player is charged for, outside every phase. */
     ruleCheckMs: number
     agendaMs: number
@@ -94,6 +101,7 @@ export function roundStats(
   const mine = entries.filter((e) => e.round === round && e.phase !== 'summary')
   const turns = mine.filter((e) => e.kind === 'turn')
   const windows = mine.filter((e) => e.kind === 'reaction')
+  const battles = mine.filter((e) => e.kind === 'battle')
   return {
     round,
     lengthMs: sum(mine),
@@ -101,6 +109,8 @@ export function roundStats(
     actionMs: sum(turns),
     reactionMs: sum(windows),
     reactionCount: windows.length,
+    battleMs: sum(battles),
+    battleCount: battles.length,
     statusMs: sum(mine.filter((e) => e.phase === 'status')),
     agendaMs: sum(mine.filter((e) => e.phase === 'agenda')),
     overtimeMs: overtime(mine),
@@ -139,6 +149,7 @@ export function gameStats(
 ): GameStats {
   const turns = entries.filter((e) => e.kind === 'turn')
   const windows = entries.filter((e) => e.kind === 'reaction')
+  const battles = entries.filter((e) => e.kind === 'battle')
   const turnsMs = sum(turns)
   const rounds = Math.max(0, ...entries.map((e) => e.round))
   const roundLengths = Array.from({ length: rounds }, (_, i) => ({
@@ -150,6 +161,7 @@ export function gameStats(
     rounds,
     turns: turns.length,
     reactionCount: windows.length,
+    battleCount: battles.length,
     averageTurnMs: turns.length ? turnsMs / turns.length : 0,
     overtimeMs: overtime(entries),
     overLimitCount: entries.filter((e) => e.overtimeMs > 0).length,
@@ -160,6 +172,7 @@ export function gameStats(
     phases: {
       turnsMs,
       reactionMs: sum(windows),
+      battleMs: sum(battles),
       ruleCheckMs,
       agendaMs: sum(entries.filter((e) => e.phase === 'agenda')),
       statusMs: sum(entries.filter((e) => e.phase === 'status')),
@@ -177,6 +190,7 @@ export function gameStats(
           turns: own.length,
           averageMs: own.length ? turnMs / own.length : 0,
           worstMs: Math.max(0, ...own.map((e) => e.durationMs)),
+          battleMs: sum(battles.filter((e) => e.playerId === playerId)),
           overLimitCount: mineAll.filter((e) => e.overtimeMs > 0).length,
           turnOvertimeMs: overtime(own),
           limitOvertimeMs: overtime(mineAll),

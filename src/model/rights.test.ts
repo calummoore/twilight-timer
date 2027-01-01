@@ -49,6 +49,28 @@ describe('rights of a seated device', () => {
     }
   })
 
+  it('starts and ends a battle only on its own turn, and ends no turn in it', () => {
+    const t = actionTable()
+    const start: ActionInput = { kind: 'battleStarted' }
+    const end: ActionInput = { kind: 'battleEnded' }
+    expect(mayAct(phone('tom'), start, t.view())).toBe(true)
+    expect(mayAct(phone('jaz'), start, t.view())).toBe(false)
+    expect(mayAct(phone('tom'), end, t.view())).toBe(false)
+    t.act(start)
+    const view = t.view()
+    expect(mayAct(phone('tom'), end, view)).toBe(true)
+    expect(mayAct(phone('jaz'), end, view)).toBe(false)
+    expect(mayAct(HOST, end, view)).toBe(true)
+    for (const tap of [
+      start,
+      { kind: 'turnEnded' },
+      { kind: 'passed' },
+      { kind: 'strategyCardPlayed', card: 1 },
+    ] as const) {
+      expect(mayAct(phone('tom'), tap, view)).toBe(false)
+    }
+  })
+
   it('marks done only on its own tile, and the card player closes the window', () => {
     const t = actionTable()
     t.act({ kind: 'strategyCardPlayed', card: 1 })

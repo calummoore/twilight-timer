@@ -3,6 +3,7 @@ import { postGameStats } from '../../model/stats'
 import type { GameView } from '../../model/view'
 import { pc } from '../colour'
 import { clock, percent, plural, words } from '../format'
+import { PhaseTimes } from './PhaseTimes'
 import { ReasonTiles } from './ReasonTiles'
 
 /** The table columns after Player. A phone shows each name next to its value. */
@@ -10,6 +11,7 @@ const COLUMNS = {
   turns: 'Turns',
   average: 'Avg turn',
   worst: 'Worst turn',
+  battles: 'Battles',
   overLimit: 'Over limit',
   share: 'Share',
 } as const
@@ -27,44 +29,6 @@ export function StatsScreen(props: {
   const stats = postGameStats(game)
   const widest = Math.max(1, ...stats.players.map((p) => p.turnMs))
   const width = (ms: number) => `${(ms / widest) * 100}%`
-  const phases = [
-    {
-      label: 'Action phase — own turns',
-      ms: stats.phases.turnsMs,
-      colour: 'var(--c-blue)',
-    },
-    {
-      label: 'Reaction windows',
-      ms: stats.phases.reactionMs,
-      colour: '#2a4f70',
-    },
-    {
-      label: 'Agenda phase',
-      ms: stats.phases.agendaMs,
-      colour: 'var(--c-purple)',
-    },
-    {
-      label: 'Status phase',
-      ms: stats.phases.statusMs,
-      colour: 'var(--c-green)',
-    },
-    {
-      label: 'Strategy phase',
-      ms: stats.phases.strategyMs,
-      colour: 'var(--c-yellow)',
-    },
-    {
-      label: 'Rule checks',
-      ms: stats.phases.ruleCheckMs,
-      colour: 'var(--accent)',
-    },
-    {
-      label: 'Between rounds',
-      ms: stats.phases.betweenMs,
-      colour: 'var(--line2)',
-    },
-  ]
-
   return (
     <div className="lay">
       <div className="top stack">
@@ -91,9 +55,10 @@ export function StatsScreen(props: {
             plural(stats.rounds, 'round'),
             plural(stats.turns, 'turn'),
             plural(stats.reactionCount, 'reaction window'),
+            plural(stats.battleCount, 'battle'),
           ].join(' · ')}
         </div>
-        <div className="stat-grid five" style={{ marginTop: 22 }}>
+        <div className="stat-grid six" style={{ marginTop: 22 }}>
           <div className="stat">
             <div className="l">Longest round</div>
             <div className="v num">
@@ -127,6 +92,14 @@ export function StatsScreen(props: {
             </div>
             <div className="s">
               {plural(stats.overLimitCount, 'time')} over a limit
+            </div>
+          </div>
+          <div className="stat">
+            <div className="l">Battles</div>
+            <div className="v num">{clock(stats.phases.battleMs)}</div>
+            <div className="s">
+              {plural(stats.battleCount, 'battle')} ·{' '}
+              {percent(stats.phases.battleMs, stats.totalMs)} of the game
             </div>
           </div>
           <ReasonTiles totals={game.reasonTotals} gameMs={stats.totalMs} />
@@ -206,6 +179,9 @@ export function StatsScreen(props: {
                       <td className="num" data-l={COLUMNS.worst}>
                         {clock(p.worstMs)}
                       </td>
+                      <td className="num" data-l={COLUMNS.battles}>
+                        {clock(p.battleMs)}
+                      </td>
                       <td
                         className="num"
                         data-l={COLUMNS.overLimit}
@@ -229,27 +205,7 @@ export function StatsScreen(props: {
             </div>
           </div>
           <div className="col">
-            <div className="pnl">
-              <div className="pnl-h">Where the game went</div>
-              <div style={{ padding: '16px 18px' }}>
-                {phases.map((x) => (
-                  <div key={x.label} style={{ marginBottom: 13 }}>
-                    <div className="phase-line">
-                      <span>{x.label}</span>
-                      <b className="num">{clock(x.ms)}</b>
-                    </div>
-                    <div className="track" style={{ height: 9 }}>
-                      <u
-                        style={{
-                          width: percent(x.ms, stats.totalMs),
-                          background: x.colour,
-                        }}
-                      />
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
+            <PhaseTimes stats={stats} />
             <div className="pnl grow">
               <div className="pnl-h">Longest turns</div>
               <div style={{ padding: '8px 18px 16px' }}>

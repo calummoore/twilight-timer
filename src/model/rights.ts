@@ -58,7 +58,10 @@ function mayActFor(seat: string, input: ActionInput, game: GameView): boolean {
     case 'turnEnded':
     case 'passed':
     case 'strategyCardPlayed':
-      return v.phase === 'action' && !r && v.activeId === seat
+    case 'battleStarted':
+      return v.phase === 'action' && !r && !v.battle && v.activeId === seat
+    case 'battleEnded':
+      return v.phase === 'action' && v.battle !== null && v.activeId === seat
     case 'reactionDone':
       return r !== null && input.playerId === seat
     case 'reactionClosed':

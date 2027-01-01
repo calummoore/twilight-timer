@@ -32,7 +32,7 @@ export function RoundSummaryScreen(props: {
         <div className="h1s">
           {words(stats.lengthMs)} · game total {words(game.gameMs)}
         </div>
-        <div className="stat-grid" style={{ marginTop: 22 }}>
+        <div className="stat-grid five" style={{ marginTop: 22 }}>
           <div className="stat">
             <div className="l">Round length</div>
             <div className="v num">{clock(stats.lengthMs)}</div>
@@ -56,6 +56,15 @@ export function RoundSummaryScreen(props: {
               {plural(stats.reactionCount, 'window')}
               {stats.reactionCount > 0 &&
                 ` · avg ${clock(stats.reactionMs / stats.reactionCount)}`}
+            </div>
+          </div>
+          <div className="stat">
+            <div className="l">Battles</div>
+            <div className="v num">{clock(stats.battleMs)}</div>
+            <div className="s">
+              {plural(stats.battleCount, 'battle')}
+              {stats.battleCount > 0 &&
+                ` · avg ${clock(stats.battleMs / stats.battleCount)}`}
             </div>
           </div>
           <div className="stat">

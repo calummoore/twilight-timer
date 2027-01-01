@@ -56,10 +56,9 @@ export function derive(game: Game, now: number): GameView {
 function runningEntries(s: FoldState, ms: number, now: number): Entry[] {
   const out: Entry[] = []
   if (s.segment) out.push(toEntry(s, s.segment, ms, now, true))
-  if (s.reaction) {
-    out.push(reactionEntry(s, s.reaction, ms, true))
-    if (s.suspended)
-      out.push(toEntry(s, s.suspended, s.suspended.startMs, now, true))
+  if (s.reaction) out.push(reactionEntry(s, s.reaction, ms, true))
+  if (s.suspended) {
+    out.push(toEntry(s, s.suspended, s.suspended.startMs, now, true))
   }
   return out
 }
@@ -185,6 +184,13 @@ function actionView(s: FoldState, entries: Entry[], ms: number): PhaseView {
       doneCount: r.done.size,
       speakerChoice: speakerChoice(s, r),
     },
+    battle:
+      s.segment?.kind === 'battle'
+        ? {
+            elapsedMs: ms - s.segment.startMs,
+            turnMs: s.suspended?.bankedMs ?? 0,
+          }
+        : null,
   }
 }
 

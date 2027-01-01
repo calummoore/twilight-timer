@@ -64,6 +64,38 @@ The window has no undo control of its own. Rejected: an Undo last button in the
 window footer, because it does the same as the Undo in the top bar, which stays
 in view.
 
+## Battles
+
+A battle takes long and keeps more than one player busy. So the table can time
+a battle apart from the turn in which it happens.
+
+**Start battle**, on the action screen, stops the active player's turn clock
+and starts a battle clock. **End battle** stops the battle clock, and the turn
+clock runs on from where it stopped. One turn can hold several battles, one
+after the other. While a battle runs, the large clock shows the battle, and
+End battle takes the place of End Turn. Rejected: two clocks side by side,
+because both are then harder to read across a table. Rejected: a card over the
+turn, as the reaction window has, because it hides the turn order.
+
+Battle time is **game time**, and it counts in the length of the round. It is
+not turn time: the turn limit, the average turn, and the longest turns leave
+it out. A battle has no time limit. Rejected: battle time as a part of the turn
+time, because a player who fights would then look slow.
+
+The turn cannot end while a battle runs, so End Turn, the strategic action, and
+Pass wait for End battle. Rejected: an End Turn that also ends the battle,
+because the time between the battle and the tap would count as battle time.
+
+A pause stops the battle clock, as it stops every clock. When the active player
+leaves the game, or the game ends, the battle ends with the turn.
+
+The round summary shows the battle time and the number of battles. The
+post-game stats show them too, with their share of the game, and the time of
+the battles in each player's turns. The app records no opponent and no result.
+Rejected: asking who fights, because it costs a tap in every battle.
+
+A game saved by a build without battles has none.
+
 ## Time limits and overtime
 
 All limits are **off by default**. When on, expiry is soft:
@@ -116,11 +148,12 @@ A game saved by a build without reasons has no rule checks.
 ## Corrections
 
 Game state is a fold over an **append-only log of actions**. The log records
-every game tap: card picks, turns ended, passes, strategy cards played,
-reaction marks and window changes, phase steps, status steps, the Custodians
-switch, votes, agenda resolutions, speaker moves, seat moves, Naalu token
-moves, player removals, and the game end. So undo can take back any tap. Pauses with their
-rule checks, and time-limit changes, are kept beside the log, not in it.
+every game tap: card picks, turns ended, passes, battle starts and ends,
+strategy cards played, reaction marks and window changes, phase steps, status
+steps, the Custodians switch, votes, agenda resolutions, speaker moves, seat
+moves, Naalu token moves, player removals, and the game end. So undo can take
+back any tap. Pauses with their rule checks, and time-limit changes, are kept
+beside the log, not in it.
 
 Because state is *derived*, it is never edited directly. There are exactly two
 correction operations, and deliberately no others:

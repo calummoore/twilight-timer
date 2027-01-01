@@ -90,6 +90,8 @@ export function parseActionInput(raw: unknown): ActionInput | null {
     case 'phaseStepped':
     case 'turnEnded':
     case 'passed':
+    case 'battleStarted':
+    case 'battleEnded':
     case 'reactionClosed':
     case 'votingOpened':
     case 'voteCast':

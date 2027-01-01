@@ -97,6 +97,8 @@ export function GameScreen(props: {
             alarming={alarming}
             onSilence={silence}
             onEndTurn={() => dispatch({ kind: 'turnEnded' })}
+            onStartBattle={() => dispatch({ kind: 'battleStarted' })}
+            onEndBattle={() => dispatch({ kind: 'battleEnded' })}
             onPlayCard={(card) =>
               dispatch({ kind: 'strategyCardPlayed', card })
             }
