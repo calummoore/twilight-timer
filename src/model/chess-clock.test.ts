@@ -123,6 +123,22 @@ describe('the chess clock', () => {
     expect(stats.players.find((p) => p.playerId === 'tom')).toMatchObject({
       overLimitCount: 1,
       limitOvertimeMs: 30 * SEC,
+      // The last 10 s are a pick, not a turn.
+      turnOvertimeMs: 20 * SEC,
+    })
+  })
+
+  it('counts no overtime twice when the table turns it on during a game', () => {
+    const t = table(LIMITS_ON)
+    playStrategy(t)
+    t.wait(10 * MIN) // Tom is 7 minutes past the turn limit of 3 minutes.
+    t.act({ kind: 'turnEnded' })
+    expect(postGameStats(t.view()).overtimeMs).toBe(7 * MIN)
+    t.setChessClock({ on: true, ms: 5 * MIN })
+    // Tom used 10 s for the pick and 10 minutes for the turn.
+    expect(postGameStats(t.view())).toMatchObject({
+      overtimeMs: 5 * MIN + 10 * SEC,
+      overLimitCount: 1,
     })
   })
 })

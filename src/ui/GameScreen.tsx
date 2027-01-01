@@ -57,7 +57,7 @@ export function GameScreen(props: {
   const rights = rightsOf(props.device, g, props.connected)
   const { alarming, silence } = useAlarm(g.timer, props.settings)
   const ended = g.view.phase === 'ended'
-  const clockAlarm = useClockAlarm(ended ? null : g.chessClock, props.settings)
+  const clockAlarm = useClockAlarm(g.chessClock, props.settings, ended)
   useWakeLock(props.settings.keepAwake && !ended)
 
   const { send } = props

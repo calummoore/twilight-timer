@@ -23,7 +23,7 @@ export function InitiativeRail(props: {
     <div className="rail">
       <div className="rail-h">
         <span className="t">
-          {chess && props.showCumulative
+          {chess
             ? 'Initiative · time left'
             : 'Initiative · set by strategy card'}
         </span>
@@ -37,7 +37,6 @@ export function InitiativeRail(props: {
           const active = row.state === 'active'
           const left =
             chess &&
-            props.showCumulative &&
             timerText(chess.usedMs[row.playerId] ?? 0, chess.clock.ms, true)
           return (
             <div
@@ -69,14 +68,14 @@ export function InitiativeRail(props: {
                 </div>
               </div>
               <div className="tm">
-                <div className={`a num ${left && left.over ? 'out' : ''}`}>
-                  {props.showCumulative
-                    ? left
-                      ? left.text
-                      : clock(row.totalMs)
-                    : active
-                      ? clock(turnMs)
-                      : ''}
+                <div className={`a num ${left?.over ? 'out' : ''}`}>
+                  {left
+                    ? left.text
+                    : props.showCumulative
+                      ? clock(row.totalMs)
+                      : active
+                        ? clock(turnMs)
+                        : ''}
                 </div>
                 <div className="b num">
                   {active

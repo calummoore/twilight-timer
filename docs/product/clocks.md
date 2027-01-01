@@ -112,8 +112,8 @@ under a master "enforce time limits" switch.
 ## The chess clock
 
 The **chess clock** gives each player one total time for the whole game. It is
-**off by default**, with a switch of its own under "enforce time limits". While
-it is off, no game screen shows it. The time is the same for every player. It
+**off by default**, with a switch of its own. It works also while "enforce time
+limits" is off. While it is off, no game screen shows it. The time is the same for every player. It
 starts at 45 minutes and changes in steps of 5 minutes, from 5 minutes to
 5 hours. Rejected: a third choice in place of the "enforce time limits" switch,
 because a game without the chess clock must look as it did before.
@@ -130,18 +130,22 @@ Battles and pauses use nobody's time. Undo gives the time back.
 
 On the action screen, the large clock counts down the time that the active
 player has left, and the line under it shows the time of the turn. The rail
-shows the time left of every player. The pick clock and the vote clock show the
+shows the time left of every player, also on a device that hides the game time
+on the rail. The pick clock and the vote clock show the
 time left when they use it, and the tiles of a reaction window do too. Rejected:
 the turn as the large clock, because the time left is then harder to read across
 a table.
 
 At zero, the chess clock expires softly, as every limit does. The alarm sounds
-once for the player, the clock turns red and counts overtime, and nothing ends.
-The overtime counts in the round summary and in the post-game stats. Rejected:
+once when a player runs out of time, the clock turns red and counts overtime, and nothing ends.
+The overtime counts in the round summary and in the post-game stats. A
+player past their time is over one limit. The overtime of a reaction window is
+table time, so it counts apart from the overtime of the players in it. Rejected:
 ending the turn at zero, because the table decides what happens.
 
 The chess clock takes the place of the turn limit, and of the pick and vote
-limits while it counts picks and votes. The limits of the table timers stay.
+limits while it counts picks and votes. So the stats leave out the overtime on
+those limits from before the table turned it on. The limits of the table timers stay.
 
 An admin device can change the chess clock during the game. The change applies
 to the whole game: the time that players already used counts.

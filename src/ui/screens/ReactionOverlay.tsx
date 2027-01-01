@@ -103,10 +103,7 @@ export function ReactionOverlay(props: {
                 <div className="fc">
                   {p && factionName(p.factionId)}
                   {chess?.clock.reactions && (
-                    <span className="num">
-                      {' · '}
-                      {chessText(chess, tile.playerId)}
-                    </span>
+                    <ChessTime chess={chess} playerId={tile.playerId} />
                   )}
                 </div>
                 {tile.tookMs !== null ? (
@@ -177,11 +174,18 @@ export function ReactionOverlay(props: {
   )
 }
 
-/** "33:10 left", or "+0:12 over" past the chess clock of a player. */
-function chessText(chess: ChessClockView, playerId: string): string {
-  const used = chess.usedMs[playerId] ?? 0
-  const { text, over } = timerText(used, chess.clock.ms, true)
-  return `${text} ${over ? 'over' : 'left'}`
+/** " · 33:10 left", or " · +0:12 over" in red past the player's chess clock. */
+function ChessTime(props: { chess: ChessClockView; playerId: string }) {
+  const { clock, usedMs } = props.chess
+  const left = timerText(usedMs[props.playerId] ?? 0, clock.ms, true)
+  return (
+    <>
+      {' · '}
+      <span className={`num ${left.over ? 'clock-over' : ''}`}>
+        {left.text} {left.over ? 'over' : 'left'}
+      </span>
+    </>
+  )
 }
 
 /** The line under the window clock. Past the limit, the window stays open. */

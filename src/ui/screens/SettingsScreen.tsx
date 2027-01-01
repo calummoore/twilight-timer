@@ -108,7 +108,9 @@ export function SettingsScreen(props: {
           <div style={{ flex: 1 }}>
             <div className="lb">Enforce time limits</div>
             <div className="ds">
-              Off is pure tracking. Clocks still run and every turn is recorded.
+              {chess.on
+                ? 'The limits of the timers below. The chess clock works without them.'
+                : 'Off is pure tracking. Clocks still run and every turn is recorded.'}
             </div>
           </div>
           <Toggle

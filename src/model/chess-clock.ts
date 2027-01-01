@@ -36,38 +36,60 @@ export function replacesLimit(clock: ChessClock, key: TimerKey): boolean {
   }
 }
 
+/** The time of one entry that one player's chess clock counts. */
+interface Charge {
+  playerId: string
+  entry: Entry
+  ms: number
+}
+
 /**
- * The time that each player used. A reaction window charges each player who
- * responds until they mark done, so several clocks run at once. A battle
- * charges nobody.
+ * What the chess clocks count, oldest first. A reaction window charges each
+ * player who responds until they mark done, so several clocks run at once. A
+ * battle charges nobody.
  */
+function charges(clock: ChessClock, entries: readonly Entry[]): Charge[] {
+  return entries.flatMap((entry) => {
+    const { playerId, kind, durationMs } = entry
+    if (playerId !== null && countsKind(clock, kind)) {
+      return [{ playerId, entry, ms: durationMs }]
+    }
+    if (!clock.reactions) return []
+    return (entry.reactions ?? []).map((r) => ({
+      playerId: r.playerId,
+      entry,
+      ms: r.tookMs,
+    }))
+  })
+}
+
+/** The time that each player used. */
 export function usedTimes(
   clock: ChessClock,
   entries: readonly Entry[],
 ): Record<string, number> {
   const used: Record<string, number> = {}
-  const add = (id: string, ms: number) => {
-    used[id] = (used[id] ?? 0) + ms
-  }
-  for (const e of entries) {
-    if (e.playerId !== null && countsKind(clock, e.kind)) {
-      add(e.playerId, e.durationMs)
-    }
-    if (!clock.reactions) continue
-    for (const r of e.reactions ?? []) add(r.playerId, r.tookMs)
+  for (const { playerId, ms } of charges(clock, entries)) {
+    used[playerId] = (used[playerId] ?? 0) + ms
   }
   return used
 }
 
-/** The time that each player is past their chess clock, for those who are. */
-export function clockOvertimes(
+/**
+ * The part of each charge that is past the chess clock of its player. Null
+ * is a chess clock that is off.
+ */
+export function lateCharges(
   clock: ChessClock | null,
   entries: readonly Entry[],
-): Record<string, number> {
-  if (!clock) return {}
-  return Object.fromEntries(
-    Object.entries(usedTimes(clock, entries)).flatMap(([id, ms]) =>
-      ms > clock.ms ? [[id, ms - clock.ms]] : [],
-    ),
-  )
+): Charge[] {
+  if (!clock) return []
+  const used: Record<string, number> = {}
+  return charges(clock, entries).flatMap((charge) => {
+    const before = used[charge.playerId] ?? 0
+    const after = before + charge.ms
+    used[charge.playerId] = after
+    const ms = after - Math.max(before, clock.ms)
+    return ms > 0 ? [{ ...charge, ms }] : []
+  })
 }

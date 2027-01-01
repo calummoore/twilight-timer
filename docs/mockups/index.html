@@ -1408,7 +1408,7 @@ S.settingsNew = {t:'Settings — Before a Game', note:
  h:settingsScreen(false)};
 
 S.settingsChess = {t:'Settings — Chess Clock', note:
- `The <b>chess clock</b> is a switch of its own, off by default. While it is on, its rows show: the time of each player for the whole game, in steps of five minutes, and what uses it. A player's turns always do. <b>Strategy picks</b> and <b>agenda votes</b> start on, and <b>reaction windows</b> start off. When they are on, each tile of a reaction window shows the time that its player has left. The chess clock takes the place of the limits on what it counts, so those timers leave the list. The table timers stay.`,
+ `The <b>chess clock</b> is a switch of its own, off by default. While it is on, its rows show: the time of each player for the whole game, in steps of five minutes, and what uses it. A player's turns always do. <b>Strategy picks</b> and <b>agenda votes</b> start on, and <b>reaction windows</b> start off. When they are on, each tile of a reaction window shows the time that its player has left, in red once it is over. The chess clock takes the place of the limits on what it counts, so those timers leave the list. The table timers stay.`,
  mnote:
  `The same rows in one column.`,
  h:settingsScreen(true, true)};
@@ -1421,7 +1421,7 @@ function settingsScreen(game=true, chess=false){ return `<div class="space"></di
   <div class="content">
     <div class="setup-label">${game?'Game · every device follows these':'New game · the limits it starts with'}</div>
     <div class="master"><div style="flex:1"><div class="lb">Enforce time limits</div>
-      <div class="ds">Off is pure tracking. Clocks still run and every turn is recorded.</div></div>
+      <div class="ds">${chess?'The limits of the timers below. The chess clock works without them.':'Off is pure tracking. Clocks still run and every turn is recorded.'}</div></div>
       ${tog(true)}</div>
     <div class="master"><div style="flex:1"><div class="lb">Chess clock</div>
       <div class="ds">Each player gets one total time for the whole game.</div></div>
