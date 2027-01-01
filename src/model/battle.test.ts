@@ -53,11 +53,20 @@ describe('a battle in a turn', () => {
   })
 
   it('resumes the turn clock at the end, also after a second battle', () => {
-    const t = battleTable()
+    const t = table(LIMITS_ON)
+    playStrategy(t)
+    const key = t.view().timer?.key
+    t.wait(MIN)
+    t.act({ kind: 'battleStarted' })
     t.wait(5 * MIN)
     t.act({ kind: 'battleEnded' })
     t.wait(20 * SEC)
-    expect(t.view().timer).toMatchObject({ kind: 'turn', elapsedMs: 80 * SEC })
+    // The same key, so the alarm of a turn sounds once, also after a battle.
+    expect(t.view().timer).toMatchObject({
+      key,
+      kind: 'turn',
+      elapsedMs: 80 * SEC,
+    })
     expect(t.view().view).toMatchObject({ turnNumber: 1, battle: null })
     t.act({ kind: 'battleStarted' })
     t.wait(2 * MIN)

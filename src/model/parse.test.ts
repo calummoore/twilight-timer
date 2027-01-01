@@ -35,6 +35,18 @@ describe('the stored game', () => {
     expect(read(t.game)).toEqual(t.game)
   })
 
+  it('reads the battles of a turn', () => {
+    const t = table()
+    playStrategy(t)
+    t.act({ kind: 'battleStarted' })
+    t.act({ kind: 'battleEnded' })
+    expect(t.game.actions.slice(-2).map((a) => a.kind)).toEqual([
+      'battleStarted',
+      'battleEnded',
+    ])
+    expect(read(t.game)).toEqual(t.game)
+  })
+
   it('reads the rule checks of each pause', () => {
     const t = table()
     t.pause()
