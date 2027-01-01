@@ -123,6 +123,11 @@ kbd{background:var(--panel2); border:1px solid var(--line2); border-radius:4px; 
 .clock-sub{text-align:center; font-size:13px; color:var(--faint); margin-top:8px; letter-spacing:.06em}
 .clock-sub b{color:var(--dim)}
 .hero.over .clock-sub b{color:var(--danger)}
+/* a battle: the turn clock stops, and the big clock counts the battle */
+.hero.battle{border-color:#8a6226; background:linear-gradient(180deg,#1b1408 0%,#0a0805 100%)}
+.hero.battle .bigclock{color:var(--warn)}
+.hero.battle .clock-sub{font-size:15px}
+.hero.battle .clock-sub b{color:var(--txt)}
 
 .limitbar{height:7px; background:#131b25; border-radius:4px; margin-top:20px; overflow:hidden}
 .limitbar i{display:block; height:100%; background:var(--pc); border-radius:4px; transition:width .9s linear}
@@ -139,13 +144,14 @@ kbd{background:var(--panel2); border:1px solid var(--line2); border-radius:4px; 
 
 /* action buttons */
 .acts{display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:18px; flex:none}
-.acts.two{grid-template-columns:1fr 1fr 1fr}
-.acts.two .sec{font-size:14px; text-wrap:balance}
+.acts.three{grid-template-columns:1fr 1fr 1fr}
+.acts.three .sec{font-size:14px; text-wrap:balance}
 .big{grid-column:1/-1; background:linear-gradient(180deg,#25d3c5,#12a89c); color:#032422; border:none;
   font-family:var(--f); font-size:29px; font-weight:800; letter-spacing:.04em; padding:24px; border-radius:13px;
   cursor:pointer; box-shadow:0 8px 0 #0a5f58, 0 14px 30px rgba(18,168,156,.28)}
 .big:active{transform:translateY(3px); box-shadow:0 5px 0 #0a5f58}
 .big.red{background:linear-gradient(180deg,#ff6b5e,#d63c30); color:#2a0704; box-shadow:0 8px 0 #7d211a,0 14px 30px rgba(214,60,48,.28)}
+.big.amber{background:linear-gradient(180deg,#ffc061,#dd922b); color:#2b1a02; box-shadow:0 8px 0 #80531a,0 14px 30px rgba(221,146,43,.25)}
 /* The solid shadow draws an 8 px edge under the big button. The margin keeps the full gap from the edge to the buttons below. */
 .acts .big{margin-bottom:8px}
 .sec{background:var(--panel2); border:1px solid var(--line2); color:var(--txt); font-family:var(--f);
@@ -154,6 +160,8 @@ kbd{background:var(--panel2); border:1px solid var(--line2); border-radius:4px; 
 .sec .k{display:block; font-size:10.5px; letter-spacing:.14em; text-transform:uppercase; color:var(--faint); margin-bottom:4px}
 .sec.hl{border-color:#3c5f77; background:#0e1f2b}
 .sec.hl .k{color:var(--accent)}
+.sec.bat{border-color:#6b4d20; background:#1d150a}
+.sec.bat .k{color:var(--warn)}
 
 /* initiative rail */
 .rail{background:var(--panel); border:1px solid var(--line); border-radius:var(--r); display:flex; flex-direction:column; min-height:0; overflow:hidden}
@@ -386,6 +394,7 @@ kbd{background:var(--panel2); border:1px solid var(--line2); border-radius:4px; 
 .legend b{display:inline-block; width:11px; height:11px; border-radius:3px; margin-right:7px; vertical-align:-1px}
 .stat-grid{display:grid; grid-template-columns:repeat(4,1fr); gap:13px; margin-bottom:20px}
 .stat-grid.five{grid-template-columns:repeat(5,1fr)}
+.stat-grid.six{grid-template-columns:repeat(6,1fr)}
 .stat{background:#0a0f16; border:1px solid var(--line); border-radius:12px; padding:16px 17px}
 .stat .l{font-size:10.5px; letter-spacing:.14em; text-transform:uppercase; color:var(--faint)}
 .stat .v{font-size:31px; font-weight:800; letter-spacing:-.03em; margin-top:7px}
@@ -753,6 +762,17 @@ kbd{background:var(--panel2); border:1px solid var(--line2); border-radius:4px; 
   .top.game .spacer{display:none}
 }
 
+/* ─────────── the post-game stats: up to 1100 px wide ─────────── */
+/* The player table has seven columns. Up to 1100 px, its cells move closer, and up to 1010 px, the side column goes
+   under it, so that no figure is cut off. The other screens with a split keep it. */
+@container app (min-width: 901px) and (max-width: 1100px){
+  .tbl th, .tbl td{padding-left:8px; padding-right:8px}
+}
+@container app (max-width: 1010px){
+  .content > .split{grid-template-columns:minmax(0,1fr)}
+  .content > .split .grow{flex:none}
+}
+
 /* ─────────── narrow: an upright iPad or a phone ─────────── */
 @container app (max-width: 900px){
   .lay{overflow-y:auto; scrollbar-width:none}
@@ -778,7 +798,7 @@ kbd{background:var(--panel2); border:1px solid var(--line2); border-radius:4px; 
   .spkopt{flex:1 1 110px}
   .cards{grid-template-columns:repeat(auto-fill, minmax(170px, 1fr))}
   .card{min-height:112px}
-  .stat-grid, .stat-grid.five{grid-template-columns:repeat(auto-fit, minmax(150px, 1fr))}
+  .stat-grid, .stat-grid.five, .stat-grid.six{grid-template-columns:repeat(auto-fit, minmax(150px, 1fr))}
   .setup-grid{grid-template-columns:1fr; height:auto}
   .status .side, .agenda .col{display:contents}
   .status .timer{order:-1}
@@ -857,14 +877,14 @@ kbd{background:var(--panel2); border:1px solid var(--line2); border-radius:4px; 
   .hero .init .l{font-size:9px; letter-spacing:.14em}
   .hero .bigclock{margin-top:16px}
   .hero .clock-sub{font-size:12px; letter-spacing:.03em; margin-top:6px}
+  .hero.battle .clock-sub{font-size:13px}
   .hero .limitbar{height:6px; margin-top:14px}
   .hero .limitrow{font-size:10px}
   .hero .alarm{padding:9px 10px 9px 12px; margin-bottom:12px; gap:10px}
   .hero .alarm .s{font-size:11.5px}
   .hero .acts{gap:10px; margin-top:16px}
-  .acts.two{display:flex; flex-wrap:wrap}
-  .acts.two .big{flex-basis:100%}
-  .acts.two .sec{flex:1 1 0}
+  .acts.three{grid-template-columns:1fr 1fr}
+  .acts.three .bat{order:1; grid-column:1/-1}
   .hero .big{font-size:24px; padding:21px 16px}
   .hero .sec{padding:12px 14px; font-size:14.5px}
   .rail{background:none; border:none; border-radius:0}
@@ -953,7 +973,7 @@ kbd{background:var(--panel2); border:1px solid var(--line2); border-radius:4px; 
   .vote-row .badge{font-size:10px; padding:5px 4px}
 
   /* round summary and post-game stats */
-  .stat-grid, .stat-grid.five{grid-template-columns:1fr 1fr; gap:9px}
+  .stat-grid, .stat-grid.five, .stat-grid.six{grid-template-columns:1fr 1fr; gap:9px}
   .stat{padding:12px 13px}
   .stat .l{font-size:9.5px; letter-spacing:.12em}
   .stat .v{font-size:24px; margin-top:5px}
@@ -1619,12 +1639,14 @@ const passButton = (unplayed, dis='') => `<button class="sec ${unplayed?'muted':
   unplayed===0 ? 'Out for the round'
   : unplayed===1 ? 'Strategy card not played yet' : 'Strategy cards not played yet'}</span>Pass</button>`;
 // `held` stops the turn clock, as a reaction window does. `four` draws a four-player game. `me` is the device:
-// a seated device without admin can end only its own turn, so Jaz's phone shows Kira's controls disabled.
-const actionScreen = (over, held=false, four=false, me=TABLE) => { const mine = me.admin || me.seat==='kira', dis = mine?'':' disabled';
+// a seated device without admin can end only its own turn, so Jaz's phone shows Kira's controls disabled. `battle` draws
+// a battle: the big clock counts it, the turn clock waits at 1:47, and only End battle is on.
+const actionScreen = (over, held=false, four=false, me=TABLE, battle=false) => { const mine = me.admin || me.seat==='kira', dis = mine?'':' disabled';
+  const turnDis = battle?' disabled':dis;
   return `<div class="space"></div><div class="lay">
   ${topBar('act', '', me)}
   <div class="body">
-    <div class="hero ${over?'over':''}" style="${col('kira')}">
+    <div class="hero ${battle?'battle':over?'over':''}" style="${col('kira')}">
       ${over?`<div class="alarm"><span class="ico">🔔</span>
         <div style="flex:1"><div class="b">TURN LIMIT EXCEEDED</div>
         <div class="s">The clock is counting overtime. Nothing has ended.</div></div>
@@ -1634,17 +1656,19 @@ const actionScreen = (over, held=false, four=false, me=TABLE) => { const mine = 
         <div><h3>Kira</h3><div class="fac">Embers of Muaat · Seat 2</div></div>
         <div class="init"><div class="n num">5</div><div class="l">Initiative</div></div>
       </div>
-      <div class="bigclock num" ${held?'':'data-clock="up"'} data-t="${over?192:107}" data-limit="180" data-bar="lb${over?'2':'1'}">${over?'3:12':'1:47'}</div>
+      ${battle ? `<div class="bigclock num" data-clock="up" data-t="258">4:18</div>
+      <div class="clock-sub">⚔ Battle · Kira’s turn clock stopped at <b>1:47</b></div>` : `<div class="bigclock num" ${held?'':'data-clock="up"'} data-t="${over?192:107}" data-limit="180" data-bar="lb${over?'2':'1'}">${over?'3:12':'1:47'}</div>
       <div class="clock-sub">Turn ${four?3:4} this round · game total <b>${four?'15:50':'17:30'}</b>${over?' · <b>counting overtime</b>':''}</div>
       <div class="limitbar"><i id="lb${over?'2':'1'}" style="width:${over?100:59}%"></i></div>
-      <div class="limitrow"><span>Turn limit 3:00</span><span data-rem="lb${over?'2':'1'}">${over?'Over by 0:12':'1:13 remaining'}</span></div>
-      <div class="acts ${four?'two':''}">
-        <button class="big ${over?'red':''}"${dis}>${mine?'':'<span class="k">Kira’s turn</span>'}END TURN</button>
+      <div class="limitrow"><span>Turn limit 3:00</span><span data-rem="lb${over?'2':'1'}">${over?'Over by 0:12':'1:13 remaining'}</span></div>`}
+      <div class="acts ${four?'':'three'}">
+        <button class="big ${battle?'amber':over?'red':''}"${dis}>${mine?'':'<span class="k">Kira’s turn</span>'}${battle?'END BATTLE':'END TURN'}</button>
         ${four
           ? `<button class="sec hl" style="opacity:.45" disabled><span class="k">Strategic action</span>Trade (5) played ✓</button>
-        <button class="sec hl"${dis}><span class="k">Strategic action</span>Play Warfare (6) ▸</button>`
-          : `<button class="sec hl"${dis}><span class="k">Strategic action</span>Play Trade (5) ▸</button>`}
-        ${passButton(1, dis)}
+        <button class="sec hl"${turnDis}><span class="k">Strategic action</span>Play Warfare (6) ▸</button>`
+          : `<button class="sec hl"${turnDis}><span class="k">Strategic action</span>Play Trade (5) ▸</button>`}
+        <button class="sec bat"${turnDis}><span class="k">${battle?'Turn clock stopped':'Stops the turn clock'}</span>⚔ ${battle?'Battle running':'Start battle'}</button>
+        ${passButton(1, turnDis)}
       </div>
     </div>
     <div class="rail">
@@ -1656,10 +1680,16 @@ const actionScreen = (over, held=false, four=false, me=TABLE) => { const mine = 
   </div></div>`; };
 
 S.action = {t:'Action Phase', note:
- `<b>The hero screen — roughly 90% of the game's screen time.</b> One enormous clock, one thumb-sized End Turn target. Each rail row carries its owner's <b>strategy card</b> beside the initiative number, which makes the derivation legible — the number <i>is</i> the card. The one exception is the Naalu: Sam holds the <b>"0" token</b>, so Sam's row sits first with 0 and still names Construction, the card Sam will play. Colour does double duty: a <b>blue card is still to play</b>, a <b>greyed card with a ✓ has been used</b>. That single chip answers the two questions the table actually asks — who holds Technology, and is Warfare still live — and it's also what makes Pass legal: Kira's Pass button warns that Trade is not played yet, and passing early asks first. Passed players are dimmed and struck through and are skipped automatically. Undo sits permanently in the top bar and restores <b>elapsed time</b>, not just state. The chip beside the speaker names this device's seat, Table, or Viewer, and opens Players &amp; devices.`,
+ `<b>The hero screen — roughly 90% of the game's screen time.</b> One enormous clock, one thumb-sized End Turn target. Each rail row carries its owner's <b>strategy card</b> beside the initiative number, which makes the derivation legible — the number <i>is</i> the card. The one exception is the Naalu: Sam holds the <b>"0" token</b>, so Sam's row sits first with 0 and still names Construction, the card Sam will play. Colour does double duty: a <b>blue card is still to play</b>, a <b>greyed card with a ✓ has been used</b>. That single chip answers the two questions the table actually asks — who holds Technology, and is Warfare still live — and it's also what makes Pass legal: Kira's Pass button warns that Trade is not played yet, and passing early asks first. Passed players are dimmed and struck through and are skipped automatically. <b>Start battle</b> times a battle apart from the turn. Undo sits permanently in the top bar and restores <b>elapsed time</b>, not just state. The chip beside the speaker names this device's seat, Table, or Viewer, and opens Players &amp; devices.`,
  mnote:
- `The rail moves under the clock. End Turn, the strategic action, and Pass stay in the hero, under the clock, as on the iPad. Up to 1050 px wide, the top bar takes two rows, and the chips share the second row with the tools. Up to 1150 px wide, the speaker chip shows the star and the name, and the device chip the dot and the name. On a phone, the rail rows become tiles in initiative order, so six players fit on one screen. Up to 740 px wide, and on a phone held sideways, the top bar is compact: the phase pill becomes a thin progress line with the phase name next to the round.`,
+ `The rail moves under the clock. End Turn, the strategic action, Start battle, and Pass stay in the hero, under the clock, as on the iPad. On a phone, Start battle takes its own row. Up to 1050 px wide, the top bar takes two rows, and the chips share the second row with the tools. Up to 1150 px wide, the speaker chip shows the star and the name, and the device chip the dot and the name. On a phone, the rail rows become tiles in initiative order, so six players fit on one screen. Up to 740 px wide, and on a phone held sideways, the top bar is compact: the phase pill becomes a thin progress line with the phase name next to the round.`,
  h:actionScreen(false)};
+
+S.battle = {t:'Action Phase — Battle', note:
+ `Kira moved into a system with Jaz's ships, and tapped <b>Start battle</b>. A battle takes long and keeps two players busy, so its time does not belong in Kira's turn. The <b>turn clock stops</b> at 1:47, and the big clock turns amber and counts the battle. END BATTLE takes the place of End Turn, and Kira's turn clock then runs on from 1:47. Battle time is <b>game time</b>, but not turn time: it does not count toward the turn limit, the average turn, or the longest turns. The turn cannot end during a battle, so End Turn, the strategic action, and Pass wait until the battle ends. One turn can hold several battles. The round summary and the post-game stats show the battle time and the number of battles. Undo takes back a tap on Start battle or End battle, with its time.`,
+ mnote:
+ `The same battle in the narrow layout. END BATTLE stays under the clock.`,
+ h:actionScreen(false, false, false, TABLE, true)};
 
 S.overtime = {t:'Action Phase — Limit Exceeded', note:
  `The same screen once the limit passes. Soft expiry: the clock goes red and <b>flips to counting overtime upward</b>, an alarm sounds so the table notices without watching, and the End Turn button turns red. Nothing has advanced and nothing is blocked — the overage is simply recorded and surfaces in the round and post-game stats.`,
@@ -1670,11 +1700,11 @@ S.overtime = {t:'Action Phase — Limit Exceeded', note:
 S.actionFour = {t:'Action Phase — Four Players', note:
  `In a four-player game each player holds <b>two</b> strategy cards and takes <b>one turn</b> in each cycle, at their lower card. Each rail row shows both cards: blue while still to play, grey with a ✓ once used. On a turn the player can play <b>either</b> card that is still blue, so the hero shows a play button for each card. A strategic action is the whole turn: closing its window ends the turn, so the second card waits for a <b>later turn</b>. Kira played Trade on an earlier turn and can play Warfare now. Pass stays a warning until both cards are played. Tom played both cards and has passed.`,
  mnote:
- `The same four-player turn in the narrow layout. The two card buttons and Pass share the row under End Turn, and each rail row shows both cards. On a small phone, Pass takes its own row when the three buttons do not fit.`,
+ `The same four-player turn in the narrow layout. The two card buttons, Start battle, and Pass take two rows under End Turn, as on the iPad, and each rail row shows both cards.`,
  h:actionScreen(false, false, true)};
 
 S.actionSeated = {t:'Action Phase — Seated Device, Waiting', note:
- `The same screen on <b>Jaz's phone</b>. Jaz's phone holds Jaz's seat and no admin, so it acts for Jaz only, when the game waits for Jaz. It is Kira's turn, so End Turn, the strategic action, and Pass are <b>disabled, not hidden</b>: every device shows the same screen, and the disabled End Turn names the player that the game waits for. Undo and Pause need admin, so they are off too. The chip in the top bar says whose device this is and opens Players &amp; devices. On Jaz's turn the three controls come on, and the screen is the one before. A table device, or a seated device with admin, sees every control on at all times.`,
+ `The same screen on <b>Jaz's phone</b>. Jaz's phone holds Jaz's seat and no admin, so it acts for Jaz only, when the game waits for Jaz. It is Kira's turn, so End Turn, the strategic action, Start battle, and Pass are <b>disabled, not hidden</b>: every device shows the same screen, and the disabled End Turn names the player that the game waits for. Undo and Pause need admin, so they are off too. The chip in the top bar says whose device this is and opens Players &amp; devices. On Jaz's turn these controls come on, and the screen is the one before. A table device, or a seated device with admin, sees every control on at all times.`,
  mnote:
  `The same screen on a phone, which is where a seated device usually is. The chip in the top bar shows the colour and the name of the seat, next to the speaker chip.`,
  h:actionScreen(false, false, false, SEATED)};
@@ -1973,11 +2003,12 @@ const roundScreen = (me=TABLE) => { const adm = me.admin?'':' disabled';
   ${topBar('sum',`<button class="ibtn extra later">📊 Full stats${LATER}</button>`, me)}
   <div class="content">
     <div class="h1">Round 3 complete</div>
-    <div class="h1s">58 minutes 43 seconds · game total 2 hours 44 minutes</div>
-    <div class="stat-grid" style="margin-top:22px">
-      <div class="stat"><div class="l">Round length</div><div class="v num">58:43</div><div class="s">+6:12 vs round 2</div></div>
-      <div class="stat"><div class="l">Action phase</div><div class="v num">41:26</div><div class="s">71% of the round</div></div>
+    <div class="h1s">1 hour 8 minutes · game total 2 hours 44 minutes</div>
+    <div class="stat-grid five" style="margin-top:22px">
+      <div class="stat"><div class="l">Round length</div><div class="v num">1:08:07</div><div class="s">+15:36 vs round 2</div></div>
+      <div class="stat"><div class="l">Action phase</div><div class="v num">41:26</div><div class="s">61% of the round</div></div>
       <div class="stat"><div class="l">Reaction windows</div><div class="v num">7:52</div><div class="s">6 windows · avg 1:19</div></div>
+      <div class="stat"><div class="l">Battles</div><div class="v num">9:24</div><div class="s">3 battles · avg 3:08</div></div>
       <div class="stat"><div class="l">Overtime</div><div class="v num" style="color:var(--danger)">1:26</div><div class="s">2 times over a limit</div></div>
     </div>
     <div class="pnl"><div class="pnl-h">Time by player · this round</div>
@@ -2005,9 +2036,9 @@ const roundScreen = (me=TABLE) => { const adm = me.admin?'':' disabled';
   </div></div>`; };
 
 S.round = {t:'Round Summary', note:
- `Shown between rounds — a natural pause while the table resets. The stacked bar separates <b>own turn time</b> from <b>reaction window time</b>, because they mean different things: the first is your decision-making, the second is you holding everyone else up during someone else's strategy card. Overtime is hatched so it reads as distinct from ordinary time at a glance. Full stats and History are marked <b>Later</b>.`,
+ `Shown between rounds — a natural pause while the table resets. The stacked bar separates <b>own turn time</b> from <b>reaction window time</b>, because they mean different things: the first is your decision-making, the second is you holding everyone else up during someone else's strategy card. <b>Battles</b> have their own figure, and no player's bar counts them. Overtime is hatched so it reads as distinct from ordinary time at a glance. Full stats and History are marked <b>Later</b>.`,
  mnote:
- `The four numbers go two across on a phone. The buttons wrap under the bars, and Start Round is full width.`,
+ `The five numbers go two across on a phone. The buttons wrap under the bars, and Start Round is full width.`,
  h:roundScreen()};
 
 S.roundSeated = {t:'Round Summary — Seated Device', note:
@@ -2096,20 +2127,21 @@ S.history = {t:'History & Undo', later:true, note:
 /* ── 12. Post-game stats ── */
 // whole game — own-turn seconds sum to 15600 (4:20:00), 168 turns
 const PG = [
-  {id:'priya', tot:3240, turns:33, worst:612, ot:3, ots:402},
-  {id:'jaz',   tot:2940, turns:30, worst:498, ot:1, ots:142},
-  {id:'kira',  tot:2760, turns:30, worst:455, ot:2, ots:192},
-  {id:'tom',   tot:2520, turns:28, worst:521, ot:4, ots:388},
-  {id:'wren',  tot:2220, turns:25, worst:389, ot:0, ots:0},
-  {id:'sam',   tot:1920, turns:22, worst:344, ot:0, ots:0, left:6}, // Sam left the game in round 6
+  {id:'priya', tot:3240, turns:33, worst:612, bat:780, ot:3, ots:402},
+  {id:'jaz',   tot:2940, turns:30, worst:498, bat:655, ot:1, ots:142},
+  {id:'kira',  tot:2760, turns:30, worst:455, bat:610, ot:2, ots:192},
+  {id:'tom',   tot:2520, turns:28, worst:521, bat:530, ot:4, ots:388},
+  {id:'wren',  tot:2220, turns:25, worst:389, bat:345, ot:0, ots:0},
+  {id:'sam',   tot:1920, turns:22, worst:344, bat:240, ot:0, ots:0, left:6}, // Sam left the game in round 6
 ];
 const PGTOT = 15600, PGMAX = 3400;
 // The table columns after Player. A phone shows each name next to its value.
-const PG_COLS = {turns:'Turns', average:'Avg turn', worst:'Worst turn', overLimit:'Over limit', share:'Share'};
-// Where the game went, in seconds. The rows add up to the 8:12:18 game total.
+const PG_COLS = {turns:'Turns', average:'Avg turn', worst:'Worst turn', battles:'Battles', overLimit:'Over limit', share:'Share'};
+// Where the game went, in seconds. The rows add up to the 9:04:58 game total.
 const WHERE = [
   ['Action phase — own turns', 15600, 'var(--c-blue)'],
   ['Reaction windows',          3720, '#2a4f70'],
+  ['Battles',                   3160, 'var(--c-orange)'],
   ['Agenda phase',              3480, 'var(--c-purple)'],
   ['Status phase',              2160, 'var(--c-green)'],
   ['Strategy phase',            1560, 'var(--c-yellow)'],
@@ -2118,22 +2150,23 @@ const WHERE = [
 ];
 const GAME = WHERE.reduce((s,x)=>s+x[1],0);
 S.stats = {t:'Post-game Stats', note:
- `The payoff — the screen the whole app exists to produce. Per-player totals, average turn, worst turn and overtime count, plus where the game actually went by phase. <b>Rule checks</b> get their own figure and their own row: the time the table spent settling rules, and how many times it stopped to do so. That time is part of the game time, though no player is charged for it. Plain pauses are not counted at all. The "longest turns" list is the one people crowd round: it names the specific moments, not just the aggregate. Export, marked <b>Later</b>, will let a group build a season's worth of data. A player who left the game keeps their time, and the table names the round in which they left.`,
+ `The payoff — the screen the whole app exists to produce. Per-player totals, average turn, worst turn and overtime count, plus where the game actually went by phase. <b>Battles</b> get their own figure, their own row, and a column for the battles in each player's turns, because turn times leave them out. <b>Rule checks</b> get their own figure and their own row: the time the table spent settling rules, and how many times it stopped to do so. That time is part of the game time, though no player is charged for it. Plain pauses are not counted at all. The "longest turns" list is the one people crowd round: it names the specific moments, not just the aggregate. Export, marked <b>Later</b>, will let a group build a season's worth of data. A player who left the game keeps their time, and the table names the round in which they left.`,
  mnote:
- `One column. On a phone, each table row becomes a block: the player, then Turns, Avg turn, Worst turn, Over limit, and Share, each with its label.`,
+ `One column. On a phone, each table row becomes a block: the player, then Turns, Avg turn, Worst turn, Battles, Over limit, and Share, each with its label.`,
  h:`<div class="space"></div><div class="lay">
   <div class="top stack"><div class="round"><b>Game complete</b> · 8 rounds</div><div class="spacer"></div>
     <button class="ibtn later">⬇ Export CSV${LATER}</button><button class="ibtn later">⬇ Export JSON${LATER}</button>
     <button class="ibtn">↺ Reopen game</button><button class="ibtn">New game</button></div>
   <div class="content">
-    <div class="h1">8 hours 12 minutes</div>
-    <div class="h1s">6 players · 8 rounds · 168 turns · 41 reaction windows</div>
-    <div class="stat-grid five" style="margin-top:22px">
-      <div class="stat"><div class="l">Longest round</div><div class="v num">1:04:18</div><div class="s">Round 6</div></div>
+    <div class="h1">9 hours 4 minutes</div>
+    <div class="h1s">6 players · 8 rounds · 168 turns · 41 reaction windows · 14 battles</div>
+    <div class="stat-grid six" style="margin-top:22px">
+      <div class="stat"><div class="l">Longest round</div><div class="v num">1:22:40</div><div class="s">Round 6</div></div>
       <div class="stat"><div class="l">Average turn</div><div class="v num">1:33</div><div class="s">across all players</div></div>
-      <div class="stat"><div class="l">Agenda phase total</div><div class="v num">58:00</div><div class="s">12% of the game</div></div>
+      <div class="stat"><div class="l">Agenda phase total</div><div class="v num">58:00</div><div class="s">11% of the game</div></div>
       <div class="stat"><div class="l">Total overtime</div><div class="v num" style="color:var(--danger)">18:44</div><div class="s">10 times over a limit</div></div>
-      <div class="stat"><div class="l">Rule checks</div><div class="v num">42:18</div><div class="s">7 rule checks · 9% of the game</div></div>
+      <div class="stat"><div class="l">Battles</div><div class="v num">52:40</div><div class="s">14 battles · 10% of the game</div></div>
+      <div class="stat"><div class="l">Rule checks</div><div class="v num">42:18</div><div class="s">7 rule checks · 8% of the game</div></div>
     </div>
     <div class="split" style="--side:400px">
       <div class="pnl"><div class="pnl-h">Own-turn time by player <span class="pnl-note">4:20:00 total</span></div>
@@ -2151,6 +2184,7 @@ S.stats = {t:'Post-game Stats', note:
           <tbody>${PG.map(r=>`<tr><td><div class="pl" style="${col(r.id)}"><i></i>${P[r.id].name}${r.left?`<span style="font-weight:400;font-size:11.5px;color:var(--faint)">Left in round ${r.left}</span>`:''}</div></td>
             <td class="num" data-l="${PG_COLS.turns}">${r.turns}</td>
             <td class="num" data-l="${PG_COLS.average}">${fmt(r.tot/r.turns)}</td><td class="num" data-l="${PG_COLS.worst}">${fmt(r.worst)}</td>
+            <td class="num" data-l="${PG_COLS.battles}">${fmt(r.bat)}</td>
             <td class="num" data-l="${PG_COLS.overLimit}" style="${r.ot?'color:var(--danger)':'color:var(--faint)'}">${r.ot?r.ot+' · '+fmt(r.ots):'—'}</td>
             <td class="num" data-l="${PG_COLS.share}">${Math.round(r.tot/PGTOT*100)}%</td></tr>`).join('')}</tbody>
         </table></div>
@@ -2450,7 +2484,7 @@ S.players = {t:'Players & Devices', note:
 
 /* ══════════════════ shell ══════════════════ */
 const GROUPS = [
-  ['Every device · iPad and phone', ['home','homeCode','opening','openingMissing','openingOutdated','openingUnreadable','setup','setupMove','setupMissing','setupNames','setupDeal','setupFailed','setupOutdated','settings','settingsNew','claimCreator','lobby','lobbyWait','lobbyEdit','lobbyMove','claim','claimSeat','claimRunning','players','playersAway','seating','reorder','remove','removeSpeaker','seatingOut','strategy','strategySeated','token','strategyFour','action','actionSeated','actionViewer','overtime','actionFour','paused','pausedRule','reaction','reactionSeated','reactionOver','politics','passWarn','reconnecting','status','statusSeated','agenda','agendaSeated','round','roundSeated','history','stats']],
+  ['Every device · iPad and phone', ['home','homeCode','opening','openingMissing','openingOutdated','openingUnreadable','setup','setupMove','setupMissing','setupNames','setupDeal','setupFailed','setupOutdated','settings','settingsNew','claimCreator','lobby','lobbyWait','lobbyEdit','lobbyMove','claim','claimSeat','claimRunning','players','playersAway','seating','reorder','remove','removeSpeaker','seatingOut','strategy','strategySeated','token','strategyFour','action','actionSeated','actionViewer','battle','overtime','actionFour','paused','pausedRule','reaction','reactionSeated','reactionOver','politics','passWarn','reconnecting','status','statusSeated','agenda','agendaSeated','round','roundSeated','history','stats']],
 ];
 const KEYS = GROUPS.flatMap(g=>g[1]);
 // The frames: every screen draws in each of them.

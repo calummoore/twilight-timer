@@ -230,6 +230,7 @@ whatever the device shows.
 | ---------------------------------------------------------------------- | -------------------------------------------- | ---------------------------- |
 | Pick a strategy card                                                   | When it is the player's pick                 | Any time                     |
 | End turn, play a strategy card, pass                                   | On the player's turn                         | Any time                     |
+| Start and end a battle                                                 | On the player's turn                         | Any time during a turn       |
 | Mark done in a reaction window                                         | The player's own tile                        | Any tile                     |
 | Mark all done, extend the window, choose the Politics speaker          | When the player played the card              | Any time                     |
 | Cast a vote                                                            | When it is the player's vote                 | Any time                     |

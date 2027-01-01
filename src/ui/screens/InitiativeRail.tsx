@@ -15,6 +15,7 @@ export function InitiativeRail(props: {
   const byId = new Map(game.players.map((p) => [p.id, p]))
   const turnMs =
     view.reaction?.turnMs ??
+    view.battle?.turnMs ??
     (game.timer?.kind === 'turn' ? game.timer.elapsedMs : 0)
   return (
     <div className="rail">

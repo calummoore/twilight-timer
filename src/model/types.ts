@@ -76,6 +76,9 @@ export type Action =
   | { kind: 'phaseStepped'; at: number }
   | { kind: 'turnEnded'; at: number }
   | { kind: 'passed'; at: number }
+  /** A battle in the turn: the turn clock stops until the battle ends. */
+  | { kind: 'battleStarted'; at: number }
+  | { kind: 'battleEnded'; at: number }
   /** `card` is null in a game from an older build, which gave each player one. */
   | { kind: 'strategyCardPlayed'; at: number; card: number | null }
   | { kind: 'reactionDone'; at: number; playerId: string }
@@ -105,7 +108,7 @@ export type ActionInput = Action extends infer A
  * Undo pops the last action.
  */
 export interface Game {
-  version: 7
+  version: 8
   startedAt: number
   /** Seat order at the start, clockwise. Seat moves change it later. */
   players: Player[]
@@ -140,7 +143,14 @@ export const PHASES = [
 export type Phase = (typeof PHASES)[number]
 
 export type EntryKind =
-  'pick' | 'turn' | 'reaction' | 'status' | 'discussion' | 'vote' | 'table'
+  | 'pick'
+  | 'turn'
+  | 'battle'
+  | 'reaction'
+  | 'status'
+  | 'discussion'
+  | 'vote'
+  | 'table'
 
 /** A player who left the game, and the round in which they left. */
 export interface Departure {
@@ -162,7 +172,10 @@ export interface Entry {
   round: number
   /** The agenda number for agenda-phase entries, else null. */
   agenda: number | null
-  /** The player charged, or null for table time. */
+  /**
+   * The player charged, or null for table time. A battle names the player
+   * whose turn it is part of, and no turn time counts it.
+   */
   playerId: string | null
   startMs: number
   durationMs: number

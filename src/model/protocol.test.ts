@@ -30,6 +30,8 @@ describe('messages from a device', () => {
       { type: 'start' },
       { type: 'act', input: { kind: 'cardPicked', playerId: 'jaz', card: 3 } },
       { type: 'act', input: { kind: 'turnEnded' } },
+      { type: 'act', input: { kind: 'battleStarted' } },
+      { type: 'act', input: { kind: 'battleEnded' } },
       { type: 'act', input: { kind: 'strategyCardPlayed', card: 5 } },
       {
         type: 'act',

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { derive } from './derive'
 import gameV6 from './fixtures/game-v6.json'
+import gameV7 from './fixtures/game-v7.json'
 import roomV1 from './fixtures/room-v1.json'
 import roomV2 from './fixtures/room-v2.json'
 import { parseGame } from './parse'
@@ -14,9 +15,9 @@ import type { Game } from './types'
  * Stored shapes as their builds wrote them. Each fixture holds the same
  * game, which the test table played on the build of that version: two
  * rounds with a reaction window, a rule check, an undo, the Naalu token, a
- * player who leaves, and a change of the limits. A version bump keeps the
- * fixture of the old shape, so its upgrade steps run on what a build really
- * stored.
+ * player who leaves, and a change of the limits. The game of version 7 also
+ * moves a seat at the end. A version bump keeps the fixture of the old shape,
+ * so its upgrade steps run on what a build really stored.
  */
 
 /** The time at which the capturing build read the clocks. */
@@ -78,11 +79,26 @@ describe('the stored shapes of older builds', () => {
     expect(clocksOf(room?.game)).toEqual(CLOCKS)
   })
 
-  it('reads a game of version 6 as version 7, with no other change', () => {
+  it('reads a game of version 6 in the newest shape, with no other change', () => {
     const game = parseGame(gameV6)
-    expect(game?.version).toBe(7)
+    expect(game?.version).toBe(8)
     // The build before seat moves stored version 6, which has the same shape.
     expect({ ...game, version: 6 }).toEqual(gameV6)
+  })
+
+  it('reads a game of version 7 with its clocks and its moved seat', () => {
+    const game = parseGame(gameV7)
+    expect(clocksOf(game)).toEqual(CLOCKS)
+    expect(game && derive(game, AT).players.map((p) => p.id)).toEqual([
+      'jaz',
+      'priya',
+      'kira',
+      'tom',
+      'sam',
+      'wren',
+    ])
+    // The build before battles stored version 7, which has the same shape.
+    expect({ ...game, version: 7 }).toEqual(gameV7)
   })
 
   it('holds the same game in every fixture', () => {

@@ -1,5 +1,6 @@
 import { factionName } from '../../model/factions'
 import { cardName } from '../../model/rules'
+import type { ActionInput } from '../../model/types'
 import type { GameView, PhaseView } from '../../model/view'
 import { pc } from '../colour'
 import { Dialog, WaitLabel } from '../controls'
@@ -26,17 +27,20 @@ export function ActionScreen(props: {
   alarming: boolean
   onSilence: () => void
   onEndTurn: () => void
+  onStartBattle: () => void
+  onEndBattle: () => void
   onPlayCard: (card: number) => void
   onPass: () => void
 }) {
   const { game, view, rights } = props
+  const { battle } = view
   // A tap on another device, such as the end of this turn, closes the
   // confirm, so it cannot pass the next player.
   const [confirm, setAsk] = useConfirm<PassAsk>(props.revision)
   const seat = game.players.findIndex((p) => p.id === view.activeId)
   const player = game.players[seat]
   const turn = game.timer?.kind === 'turn' ? game.timer : null
-  const turnMs = view.reaction ? view.reaction.turnMs : (turn?.elapsedMs ?? 0)
+  const turnMs = view.reaction?.turnMs ?? battle?.turnMs ?? turn?.elapsedMs ?? 0
   const limitMs = turn?.limitMs ?? null
   const over = isOver(turn)
   const totalMs =
@@ -45,6 +49,10 @@ export function ActionScreen(props: {
   const cards = view.activeCards
   const unplayed = cards.filter((c) => !c.played).map((c) => cardName(c.card))
 
+  // A battle holds the turn, also on an admin device.
+  const may = (input: ActionInput) => !battle && rights.may(input)
+  const main = { kind: battle ? 'battleEnded' : 'turnEnded' } as const
+
   const pass = () =>
     unplayed.length === 0
       ? props.onPass()
@@ -52,7 +60,10 @@ export function ActionScreen(props: {
 
   return (
     <div className="body">
-      <div className={`hero ${over ? 'over' : ''}`} style={pc(player?.colour)}>
+      <div
+        className={`hero ${battle ? 'battle' : over ? 'over' : ''}`}
+        style={pc(player?.colour)}
+      >
         {props.alarming && turn && (
           <div className="alarm">
             <span className="ico">🔔</span>
@@ -80,16 +91,24 @@ export function ActionScreen(props: {
             <div className="l">Initiative</div>
           </div>
         </div>
-        <div className="bigclock num">{clock(turnMs)}</div>
-        <div className="clock-sub">
-          Turn {view.turnNumber} this round · game total <b>{clock(totalMs)}</b>
-          {over && (
-            <>
-              {' '}
-              · <b>counting overtime</b>
-            </>
-          )}
-        </div>
+        <div className="bigclock num">{clock(battle?.elapsedMs ?? turnMs)}</div>
+        {battle ? (
+          <div className="clock-sub">
+            ⚔ Battle · {whose(player?.name, 'turn clock')} stopped at{' '}
+            <b>{clock(turnMs)}</b>
+          </div>
+        ) : (
+          <div className="clock-sub">
+            Turn {view.turnNumber} this round · game total{' '}
+            <b>{clock(totalMs)}</b>
+            {over && (
+              <>
+                {' '}
+                · <b>counting overtime</b>
+              </>
+            )}
+          </div>
+        )}
         {limitMs !== null && (
           <>
             <div className="limitbar">
@@ -105,27 +124,22 @@ export function ActionScreen(props: {
             </div>
           </>
         )}
-        <div className={`acts ${cards.length > 1 ? 'two' : ''}`}>
+        <div className={`acts ${cards.length > 1 ? '' : 'three'}`}>
           <button
-            className={`big ${over ? 'red' : ''}`}
-            disabled={!rights.may({ kind: 'turnEnded' })}
-            onClick={props.onEndTurn}
+            className={`big ${battle ? 'amber' : over ? 'red' : ''}`}
+            disabled={!rights.may(main)}
+            onClick={battle ? props.onEndBattle : props.onEndTurn}
           >
             <WaitLabel
-              waitsFor={rights.waits(
-                { kind: 'turnEnded' },
-                whose(player?.name, 'turn'),
-              )}
+              waitsFor={rights.waits(main, whose(player?.name, 'turn'))}
             />
-            END TURN
+            {battle ? 'END BATTLE' : 'END TURN'}
           </button>
           {cards.map(({ card, played }) => (
             <button
               key={card}
               className="sec hl"
-              disabled={
-                played || !rights.may({ kind: 'strategyCardPlayed', card })
-              }
+              disabled={played || !may({ kind: 'strategyCardPlayed', card })}
               onClick={() => props.onPlayCard(card)}
             >
               <span className="k">Strategic action</span>
@@ -135,8 +149,18 @@ export function ActionScreen(props: {
             </button>
           ))}
           <button
+            className="sec bat"
+            disabled={!may({ kind: 'battleStarted' })}
+            onClick={props.onStartBattle}
+          >
+            <span className="k">
+              {battle ? 'Turn clock stopped' : 'Stops the turn clock'}
+            </span>
+            ⚔ {battle ? 'Battle running' : 'Start battle'}
+          </button>
+          <button
             className={`sec ${unplayed.length === 0 ? '' : 'muted'}`}
-            disabled={!rights.may({ kind: 'passed' })}
+            disabled={!may({ kind: 'passed' })}
             onClick={pass}
           >
             <span className="k">

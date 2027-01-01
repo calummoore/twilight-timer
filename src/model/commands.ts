@@ -18,7 +18,7 @@ export function startGame(
   now: number,
 ): Game {
   return {
-    version: 7,
+    version: 8,
     startedAt: now,
     players,
     firstSpeakerId: speakerId,

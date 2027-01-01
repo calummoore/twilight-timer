@@ -22,7 +22,7 @@ import type { Game } from './types'
  */
 export function parseGame(raw: unknown): Game | null {
   const game = isFields(raw) ? upgrade(raw) : null
-  if (game?.version !== 7) return null
+  if (game?.version !== 8) return null
   const players = listOf(game.players, parsePlayer)
   const actions = listOf(game.actions, parseAction)
   const pauses = listOf(game.pauses, parsePause)
@@ -39,7 +39,7 @@ export function parseGame(raw: unknown): Game | null {
     return null
   }
   return {
-    version: 7,
+    version: 8,
     startedAt,
     players,
     firstSpeakerId,
@@ -62,6 +62,9 @@ function upgrade(raw: Fields): Fields {
     case 6:
       // Builds before seat moves have the shape of version 7.
       return upgrade({ ...raw, version: 7 })
+    case 7:
+      // Builds before battles have the shape of version 8.
+      return upgrade({ ...raw, version: 8 })
     default:
       return raw
   }

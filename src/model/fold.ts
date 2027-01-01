@@ -1,3 +1,4 @@
+import { endBattle, startBattle } from './fold-battle'
 import {
   currentPicker,
   currentVoter,
@@ -72,6 +73,10 @@ function step(s: FoldState, a: Action, ms: number): boolean {
     case 'turnEnded':
     case 'passed':
       return endTurn(s, a.kind === 'passed', ms, a.at)
+    case 'battleStarted':
+      return startBattle(s, ms)
+    case 'battleEnded':
+      return endBattle(s, ms, a.at)
     case 'strategyCardPlayed':
       return playStrategyCard(s, a.card, ms, a.at)
     case 'reactionDone': {
@@ -116,6 +121,7 @@ function step(s: FoldState, a: Action, ms: number): boolean {
       else startSummary(s, ms)
       return true
     case 'gameEnded':
+      endBattle(s, ms, a.at)
       closeReaction(s, ms, false)
       close(s, ms, a.at)
       s.phase = 'ended'
@@ -197,7 +203,8 @@ function stepPhase(s: FoldState, ms: number, wall: number): boolean {
 }
 
 function endTurn(s: FoldState, pass: boolean, ms: number, wall: number) {
-  if (s.phase !== 'action' || s.reaction || !s.activeId) return false
+  // A reaction window or a battle holds the turn.
+  if (s.segment?.kind !== 'turn' || !s.activeId) return false
   close(s, ms, wall)
   if (pass) s.passed.add(s.activeId)
   nextTurn(s, ms)
@@ -217,7 +224,7 @@ function playStrategyCard(
 ): boolean {
   const id = s.activeId
   const seg = s.segment
-  if (s.phase !== 'action' || s.reaction || !id || !seg) return false
+  if (seg?.kind !== 'turn' || !id) return false
   const unplayed = (s.picks.get(id) ?? []).filter((c) => !s.cardsPlayed.has(c))
   const card = chosen ?? Math.min(...unplayed)
   if (!unplayed.includes(card)) return false

@@ -35,6 +35,18 @@ describe('the stored game', () => {
     expect(read(t.game)).toEqual(t.game)
   })
 
+  it('reads the battles of a turn', () => {
+    const t = table()
+    playStrategy(t)
+    t.act({ kind: 'battleStarted' })
+    t.act({ kind: 'battleEnded' })
+    expect(t.game.actions.slice(-2).map((a) => a.kind)).toEqual([
+      'battleStarted',
+      'battleEnded',
+    ])
+    expect(read(t.game)).toEqual(t.game)
+  })
+
   it('reads the rule checks of each pause', () => {
     const t = table()
     t.pause()
@@ -84,7 +96,7 @@ describe('the stored game', () => {
   it('rejects an unknown version, an unknown action, or a broken pause', () => {
     const game = startGame(PLAYERS, 'jaz', DEFAULT_SETTINGS, T0)
     const broken = [
-      { ...game, version: 8 },
+      { ...game, version: 9 },
       { ...game, version: '6' },
       { ...game, version: '7' },
       { ...game, actions: [{ kind: 'teleported', at: T0 }] },
@@ -95,13 +107,14 @@ describe('the stored game', () => {
     for (const raw of broken) expect(parseGame(wire(raw))).toBeNull()
   })
 
-  it('reads versions 6 and 7 only, so a game of version 1 to 5 is rejected', () => {
+  it('reads versions 6 to 8 only, so a game of version 1 to 5 is rejected', () => {
     const t = table()
     playStrategy(t)
     t.act({ kind: 'strategyCardPlayed', card: 1 }) // Tom plays Leadership
     expect(read(t.game)).toEqual(t.game)
-    // A build before seat moves stored version 6, which has the same shape.
+    // The builds of versions 6 and 7 stored games of the same shape.
     expect(read({ ...t.game, version: 6 })).toEqual(t.game)
+    expect(read({ ...t.game, version: 7 })).toEqual(t.game)
     for (const version of [1, 2, 3, 4, 5]) {
       expect(parseGame(wire({ ...t.game, version }))).toBeNull()
     }
@@ -147,7 +160,7 @@ describe('a stored game with the values of an older build', () => {
     t.wait(20 * SEC)
     t.act({ kind: 'turnEnded' })
     const game = read(withNullCards(t.game))
-    expect(game).toMatchObject({ version: 7, windowEndsTurn: false })
+    expect(game).toMatchObject({ version: 8, windowEndsTurn: false })
     // The old build resumed Tom's turn after the window, so Tom ended it.
     const view = derive(game, T0 + 2 * MIN)
     expect(view.entries.filter((e) => e.kind === 'turn')).toMatchObject([

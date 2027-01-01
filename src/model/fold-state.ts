@@ -18,7 +18,7 @@ export interface Segment {
   limitKey: TimerKey | null
   firstStartMs: number
   startMs: number
-  /** Time banked before a suspension, for a turn paused by a reaction window. */
+  /** Time banked before a suspension, for a turn that a window or a battle stops. */
   bankedMs: number
   card: number | null
 }
@@ -69,6 +69,7 @@ export interface FoldState {
   turnCounts: Map<string, number>
   activeId: string | null
   reaction: Reaction | null
+  /** The turn that a reaction window or a battle stops. */
   suspended: Segment | null
   statusSteps: boolean[]
   agenda: AgendaState | null

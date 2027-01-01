@@ -22,6 +22,8 @@ in the futex account. The app opens at https://ti4.nexus; see
   or 4 players, each player picks two cards, and the lower card sets their
   place in the turn order.
 - The action-phase chess clock: End Turn, the strategic action, and Pass.
+- A battle clock in a turn. Start battle stops the turn clock, and End battle
+  resumes it, so the stats show battle time apart from turn time.
 - The Naalu "0" token puts the Naalu player first. Gift of Prescience can move
   it for one round.
 - A reaction window for secondary abilities that is charged to nobody.
@@ -202,8 +204,9 @@ versions.
     free colour, a seat move with `list-move.ts`, the deal of the lobby,
     and the seats as players.
   - `fold.ts` and `fold-state.ts`: the phase state machine and the clocks.
-    `fold-orders.ts` finds who acts next, `fold-removal.ts` takes out a
-    player who leaves, and `fold-seats.ts` moves a seat on the ring.
+    `fold-battle.ts` starts and ends a battle, `fold-orders.ts` finds who
+    acts next, `fold-removal.ts` takes out a player who leaves, and
+    `fold-seats.ts` moves a seat on the ring.
   - `ring.ts`: the players of a running game in ring order, as the seat
     moves left it, for the screens outside the game.
   - `derive.ts` and `view.ts`: what each screen shows at a given time.
@@ -214,7 +217,7 @@ versions.
     which count as game time.
   - `storage.ts`: the settings in `localStorage`.
   - `parse.ts` and `parse-parts.ts`: the parsers of the settings and of a
-    stored game. The parser reads a game of version 6 or 7.
+    stored game. The parser reads a game of version 6 to 8.
   - `device-store.ts`: the token of the browser, and its open and recent
     games.
   - `routes.ts`: the address of each screen, the join link, the game that a
@@ -240,8 +243,8 @@ versions.
     with values, an edit, a seat move, the deal, and Start game.
     `room-storage.ts` reads its stored shape, with the upgrade chain of the
     room, into no room, a room, or a room that cannot be read.
-  - `fixtures/`: the stored shapes of game version 6 and room versions 1
-    and 2, as their builds wrote them. Each version bump adds a fixture of
+  - `fixtures/`: the stored shapes of game versions 6 and 7 and room
+    versions 1 and 2, as their builds wrote them. Each version bump adds a fixture of
     the old shape. `fixtures.test.ts` loads each one and checks its clocks.
 - `worker/` holds the Worker.
   - `index.ts`: the routes. `POST /api/games` creates a game from a setup,

@@ -50,8 +50,8 @@ The core concepts have their own pages:
 - [Rounds and turn order](product/rounds.md): the round structure, seating
   and the speaker, factions, initiative order, passing, and players who
   leave.
-- [Clocks and corrections](product/clocks.md): the reaction window, time
-  limits and overtime, pauses, and corrections.
+- [Clocks and corrections](product/clocks.md): the reaction window, battles,
+  time limits and overtime, pauses, and corrections.
 - [Multiplayer](product/multiplayer.md): the game on the server, join
   codes, table and seated devices, and who may tap what.
 - [New versions](product/versions.md): one version on the server and on
@@ -90,14 +90,15 @@ wait for an answer.
 | **Strategy Phase**  | Card selection in speaker order; sets initiative                         |
 | **Action Phase**    | **The hero screen.** Active clock, initiative rail, End Turn             |
 | ↳ *rail rows*       | Show each player's strategy cards; blue = still to play, grey ✓ = used   |
+| **Action Battle**   | Same screen during a battle — amber battle clock, turn clock stopped, End battle |
 | **Action Overtime** | Same screen in its expired state — red, alarming, counting up            |
 | **Reaction Window** | Overlay: window countdown, per-player done tiles, new speaker for Politics |
 | **Game Paused**     | Overlay: pause clock, Pause or Rule check, rule-check time, Resume       |
 | **Status Phase**    | Table timer + the seven status steps as a checklist                      |
 | **Agenda Phase**    | Discussion timer, speaker-order voting with per-player timers            |
-| **Round Summary**   | Per-player time this round, split by phase                               |
+| **Round Summary**   | Per-player time this round, split by phase, and battle time              |
 | **History & Undo**  | Action log; undo repeatedly to rewind, or edit any duration               |
-| **Post-game Stats** | Totals, averages, longest turns, phase breakdown, overtime count, rule-check time |
+| **Post-game Stats** | Totals, averages, longest turns, phase breakdown, overtime count, battle and rule-check time |
 | **Home**            | New game, join a game by code, recent games of this device               |
 | **Claim seat**      | Which player this device is, with the seat's name, colour, and faction, or join as a table device |
 | **Players & devices** | Join code, a link to open or copy, QR code, one row per seat with its device, its admin switch, and Edit; the lobby before Start game, with ⠿ drag and random factions on an admin device |
@@ -125,7 +126,7 @@ PhaseLog        // Strategy | Action | Status | Agenda
   entries: Entry[]
 
 Entry           // one timed unit
-  kind:     'turn' | 'reactionWindow' | 'vote' | 'pick' | 'phase'
+  kind:     'turn' | 'battle' | 'reactionWindow' | 'vote' | 'pick' | 'phase'
   playerId: string | null      // null for table-wide entries
   durationMs, limitMs | null, overtimeMs
   edited: bool                 // flagged if the duration was hand-edited
@@ -169,6 +170,7 @@ From the should-have list, the MVP adds the pause.
 - [ ] Action phase chess clock with one-tap End Turn
 - [ ] Pass tracking with skip-on-pass and illegal-pass warning
 - [ ] Reaction window with per-player done marking
+- [ ] Battles in a turn timed apart from the turn
 - [ ] Status and agenda phase timing
 - [ ] Optional per-timer limits, soft expiry with alarm and overtime counting
 - [ ] Repeatable undo over the action log, restoring elapsed time as well as state

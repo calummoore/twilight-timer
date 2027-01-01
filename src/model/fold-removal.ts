@@ -1,3 +1,4 @@
+import { endBattle } from './fold-battle'
 import { tokenOwner } from './fold-orders'
 import {
   close,
@@ -34,6 +35,7 @@ export function removePlayer(
   }
   if (s.reaction) leaveReaction(s, id, ms, wall)
   else if (s.phase === 'action' && s.activeId === id) {
+    endBattle(s, ms, wall)
     close(s, ms, wall)
     nextTurn(s, ms)
   }

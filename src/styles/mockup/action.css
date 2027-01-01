@@ -22,6 +22,11 @@
 .clock-sub{text-align:center; font-size:13px; color:var(--faint); margin-top:8px; letter-spacing:.06em}
 .clock-sub b{color:var(--dim)}
 .hero.over .clock-sub b{color:var(--danger)}
+/* a battle: the turn clock stops, and the big clock counts the battle */
+.hero.battle{border-color:#8a6226; background:linear-gradient(180deg,#1b1408 0%,#0a0805 100%)}
+.hero.battle .bigclock{color:var(--warn)}
+.hero.battle .clock-sub{font-size:15px}
+.hero.battle .clock-sub b{color:var(--txt)}
 
 .limitbar{height:7px; background:#131b25; border-radius:4px; margin-top:20px; overflow:hidden}
 .limitbar i{display:block; height:100%; background:var(--pc); border-radius:4px; transition:width .9s linear}
@@ -38,13 +43,14 @@
 
 /* action buttons */
 .acts{display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:18px; flex:none}
-.acts.two{grid-template-columns:1fr 1fr 1fr}
-.acts.two .sec{font-size:14px; text-wrap:balance}
+.acts.three{grid-template-columns:1fr 1fr 1fr}
+.acts.three .sec{font-size:14px; text-wrap:balance}
 .big{grid-column:1/-1; background:linear-gradient(180deg,#25d3c5,#12a89c); color:#032422; border:none;
   font-family:var(--f); font-size:29px; font-weight:800; letter-spacing:.04em; padding:24px; border-radius:13px;
   cursor:pointer; box-shadow:0 8px 0 #0a5f58, 0 14px 30px rgba(18,168,156,.28)}
 .big:active{transform:translateY(3px); box-shadow:0 5px 0 #0a5f58}
 .big.red{background:linear-gradient(180deg,#ff6b5e,#d63c30); color:#2a0704; box-shadow:0 8px 0 #7d211a,0 14px 30px rgba(214,60,48,.28)}
+.big.amber{background:linear-gradient(180deg,#ffc061,#dd922b); color:#2b1a02; box-shadow:0 8px 0 #80531a,0 14px 30px rgba(221,146,43,.25)}
 /* The solid shadow draws an 8 px edge under the big button. The margin keeps the full gap from the edge to the buttons below. */
 .acts .big{margin-bottom:8px}
 .sec{background:var(--panel2); border:1px solid var(--line2); color:var(--txt); font-family:var(--f);
@@ -53,6 +59,8 @@
 .sec .k{display:block; font-size:10.5px; letter-spacing:.14em; text-transform:uppercase; color:var(--faint); margin-bottom:4px}
 .sec.hl{border-color:#3c5f77; background:#0e1f2b}
 .sec.hl .k{color:var(--accent)}
+.sec.bat{border-color:#6b4d20; background:#1d150a}
+.sec.bat .k{color:var(--warn)}
 
 /* initiative rail */
 .rail{background:var(--panel); border:1px solid var(--line); border-radius:var(--r); display:flex; flex-direction:column; min-height:0; overflow:hidden}

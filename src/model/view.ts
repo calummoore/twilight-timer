@@ -31,6 +31,13 @@ export interface RailRow {
   turns: number
 }
 
+/** The battle that runs now, in the turn of the active player. */
+export interface BattleView {
+  elapsedMs: number
+  /** The active player's turn time, stopped while the battle runs. */
+  turnMs: number
+}
+
 export interface ReactionTile {
   playerId: string
   passed: boolean
@@ -102,6 +109,7 @@ export type PhaseView =
       /** The strategy cards of the active player, lowest first. */
       activeCards: HeldCard[]
       reaction: ReactionView | null
+      battle: BattleView | null
     }
   | { phase: 'status'; steps: boolean[] }
   | {
