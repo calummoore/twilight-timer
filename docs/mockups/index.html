@@ -128,6 +128,8 @@ kbd{background:var(--panel2); border:1px solid var(--line2); border-radius:4px; 
 .hero.battle .bigclock{color:var(--warn)}
 .hero.battle .clock-sub{font-size:15px}
 .hero.battle .clock-sub b{color:var(--txt)}
+/* the chess clock: the large clock is the time left, often an hour or more, so its size follows its length, --len */
+.hero.chess .bigclock{--fit:calc((100cqw - 548px) / (var(--len) * .53)); font-size:min(186px, var(--fit))}
 
 .limitbar{height:7px; background:#131b25; border-radius:4px; margin-top:20px; overflow:hidden}
 .limitbar i{display:block; height:100%; background:var(--pc); border-radius:4px; transition:width .9s linear}
@@ -179,6 +181,7 @@ kbd{background:var(--panel2); border:1px solid var(--line2); border-radius:4px; 
 .row .tm{text-align:right}
 .row .tm .a{font-size:17px; font-weight:700; letter-spacing:-.01em}
 .row .tm .b{font-size:11px; color:var(--faint); margin-top:2px}
+.row .tm .a.out{color:var(--danger)}
 .row.active{background:color-mix(in srgb,var(--pc) 14%, #0b111a); box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--pc) 45%, transparent)}
 .row.passed{opacity:.42}
 .row.passed .nm{text-decoration:line-through; text-decoration-color:var(--faint)}
@@ -787,6 +790,7 @@ kbd{background:var(--panel2); border:1px solid var(--line2); border-radius:4px; 
   .grow{flex:none}
   .hero{min-height:auto}
   .hero .bigclock{margin:20px 0 0; font-size:clamp(84px, 26cqw, 186px)}
+  .hero.chess .bigclock{--fit:calc((100cqw - 92px) / (var(--len) * .53)); font-size:min(186px, 26cqw, var(--fit))}
   .rail, .rail-b{overflow:visible; min-height:auto}
   .rail-b{flex:none}
   .rw{inset:calc(var(--top-h, 135px) + 12px) 24px 20px}
@@ -817,6 +821,7 @@ kbd{background:var(--panel2); border:1px solid var(--line2); border-radius:4px; 
   .content, .body, .scroll{overflow:visible; min-height:auto}
   .hero{min-height:auto}
   .hero .bigclock{margin-top:20px; font-size:clamp(64px, min(24cqh, 26cqw), 186px)}
+  .hero.chess .bigclock{font-size:min(186px, max(64px, 24cqh), 26cqw, var(--fit))}
   .top.game{position:sticky; top:0; z-index:5; background:rgba(5,7,11,.94); backdrop-filter:blur(10px)}
 }
 /* A phone held sideways: the fields get 16 px text, as on an upright phone. */
@@ -1018,6 +1023,7 @@ kbd{background:var(--panel2); border:1px solid var(--line2); border-radius:4px; 
   .set-row .tog{grid-area:tog}
   .set-row .ctl{grid-area:ctl; align-self:center}
   .set-row .stepper{width:128px}
+  .chess-set .stepper{width:150px}
 
   /* speaker and seating */
   .ringwrap .seatnode{width:min(84px, 21cqw); padding:13px 5px 7px}
@@ -1185,7 +1191,8 @@ const still = h => h.replace(/ data-clock="[^"]*"/g,'');
 
 const sccard = (n, used) =>
   `<span class="sccard ${used?'used':''}">${used?'✓ ':''}${CARDNAME[n]}</span>`;
-const railRow = p => {
+// `a` and `b` are the two lines of time. By default, they are the total and the turns. `out`: no time left.
+const railRow = (p, a=fmt(p.total), b=null, out=false) => {
   const d=P[p.id], live = p.state==='active';
   const cards = p.cards ? p.cards.map(([n,used])=>sccard(n,used)).join('') : sccard(p.card, p.sc);
   const chip = live ? '<b class="chip now">Turn</b>'
@@ -1196,8 +1203,8 @@ const railRow = p => {
     <div class="who"><div class="nm"><i></i>${d.name}</div>
       <div class="fc">${cards}<span class="fn">${d.f}</span></div></div>
     <div class="tm">
-      <div class="a num">${fmt(p.total)}</div>
-      <div class="b num">${live?'this turn 1:47':`${p.turns} ${p.turns===1?'turn':'turns'}`}</div>
+      <div class="a num ${out?'out':''}">${a}</div>
+      <div class="b num">${b!==null?b:live?'this turn 1:47':`${p.turns} ${p.turns===1?'turn':'turns'}`}</div>
     </div></div>`;
 };
 
@@ -1400,19 +1407,35 @@ S.settingsNew = {t:'Settings — Before a Game', note:
  `The same rows in one column, as in a game.`,
  h:settingsScreen(false)};
 
+S.settingsChess = {t:'Settings — Chess Clock', note:
+ `The <b>chess clock</b> is a switch of its own, off by default. While it is on, its rows show: the time of each player for the whole game, in steps of five minutes, and what uses it. A player's turns always do. <b>Strategy picks</b> and <b>agenda votes</b> start on, and <b>reaction windows</b> start off. When they are on, each tile of a reaction window shows the time that its player has left, in red once it is over. The chess clock takes the place of the limits on what it counts, so those timers leave the list. The table timers stay.`,
+ mnote:
+ `The same rows in one column.`,
+ h:settingsScreen(true, true)};
+
 // `game`: the settings open in a game, so the time limits are the game's own. Before a game, they are the limits that
-// the next game starts with.
-function settingsScreen(game=true){ return `<div class="space"></div><div class="lay">
+// the next game starts with. `chess`: the chess clock is on, so its rows show, and the limits that it replaces do not.
+function settingsScreen(game=true, chess=false){ return `<div class="space"></div><div class="lay">
   <div class="top"><div class="round"><b>Settings</b></div><div class="spacer"></div>
     ${game?'<button class="ibtn warnish">End game</button>':''}<button class="ibtn">✕ Close</button></div>
   <div class="content">
     <div class="setup-label">${game?'Game · every device follows these':'New game · the limits it starts with'}</div>
     <div class="master"><div style="flex:1"><div class="lb">Enforce time limits</div>
-      <div class="ds">Off is pure tracking. Clocks still run and every turn is recorded.</div></div>
+      <div class="ds">${chess?'The limits of the timers below. The chess clock works without them.':'Off is pure tracking. Clocks still run and every turn is recorded.'}</div></div>
       ${tog(true)}</div>
+    <div class="master"><div style="flex:1"><div class="lb">Chess clock</div>
+      <div class="ds">Each player gets one total time for the whole game.</div></div>
+      ${tog(chess)}</div>
+    ${chess?`<div class="pnl chess-set" style="margin-bottom:16px">
+      <div class="pnl-h">Player clocks</div>
+      ${setRow('Time for each player','Runs during the player’s turns. Battles stop it.',step('45:00'),'')}
+      ${setRow('Strategy picks','The clock runs while the player picks a card.','',tog(true))}
+      ${setRow('Agenda votes','The clock runs while the player votes.','',tog(true))}
+      ${setRow('Reaction windows','The clock runs until the player marks done. Several clocks can run at once.','',tog(false),'off')}
+    </div>`:''}
     <div class="pnl">
       <div class="pnl-h">Timers</div>
-      ${TIMERS.map(([lb,ds,v,on])=>setRow(lb,ds,step(v),tog(on),on?'':'off')).join('')}
+      ${TIMERS.filter(([lb])=>!chess||!['Turn limit','Vote','Strategy pick'].includes(lb)).map(([lb,ds,v,on])=>setRow(lb,ds,step(v),tog(on),on?'':'off')).join('')}
     </div>
     <div class="pnl" style="margin-top:16px">
       <div class="pnl-h">When time is up</div>
@@ -1431,7 +1454,7 @@ function settingsScreen(game=true){ return `<div class="space"></div><div class=
     <div class="pnl" style="margin-top:16px">
       <div class="pnl-h">Display</div>
       ${setRow('Keep screen awake','Stops the screen sleeping mid-game.','',tog(true))}
-      ${setRow('Show game time on the rail','Off shows only the current turn, which some groups find less competitive.','',tog(true))}
+      ${setRow('Show game time on the rail',chess?'The rail always shows the time left on the chess clock.':'Off shows only the current turn, which some groups find less competitive.','',tog(true))}
     </div>
   </div></div>`; }
 
@@ -1677,7 +1700,7 @@ const actionScreen = (over, held=false, four=false, me=TABLE, battle=false) => {
     </div>
     <div class="rail">
       <div class="rail-h"><span class="t">Initiative · set by strategy card</span><span class="c">${four?'1 of 4':'2 of 6'} passed</span></div>
-      <div class="rail-b">${(four?ORDER4:ORDER).map(railRow).join('')}</div>
+      <div class="rail-b">${(four?ORDER4:ORDER).map(p=>railRow(p)).join('')}</div>
       <div class="rail-f"><span><span class="sccard" style="margin-right:5px">Card</span>still to play</span>
         <span><span class="sccard used" style="margin-right:5px">✓ Card</span>already played</span></div>
     </div>
@@ -1700,6 +1723,54 @@ S.overtime = {t:'Action Phase — Limit Exceeded', note:
  mnote:
  `The same screen after the turn limit, in the narrow layout. On a phone held sideways, the clock gets smaller, so that End Turn stays in reach.`,
  h:actionScreen(true)};
+
+// The chess clock: each player has 45:00 for the game. The large clock and the rail show the time left. `over`: Kira
+// has no time left.
+const CHESS_LEFT = {sam:1870, tom:1522, wren:1735, jaz:1361, kira:1572, priya:1104};
+const chessScreen = (over=false) => `<div class="space"></div><div class="lay">
+  ${topBar('act', '', TABLE)}
+  <div class="body">
+    <div class="hero chess ${over?'over':''}" style="${col('kira')}">
+      ${over?`<div class="alarm"><span class="ico">🔔</span>
+        <div style="flex:1"><div class="b">KIRA IS OUT OF TIME</div>
+        <div class="s">The clock is counting overtime. Nothing has ended.</div></div>
+        <button class="ibtn warnish">Silence</button></div>`:''}
+      <div class="hero-top">
+        <div class="dot"></div>
+        <div><h3>Kira</h3><div class="fac">Embers of Muaat · Seat 2</div></div>
+        <div class="init"><div class="n num">5</div><div class="l">Initiative</div></div>
+      </div>
+      <div class="bigclock num" style="--len:5" data-clock="${over?'over':'down'}" data-t="${over?12:CHESS_LEFT.kira}">${over?'+0:12':fmt(CHESS_LEFT.kira)}</div>
+      <div class="clock-sub">${over?'<b>counting overtime</b>':'left for the game'} · turn 4 this round <b>${over?'3:24':'1:47'}</b></div>
+      <div class="limitbar"><i style="width:${over?100:58}%"></i></div>
+      <div class="limitrow"><span>45:00 each for the game</span><span>${over?'Over by 0:12':'18:48 used'}</span></div>
+      <div class="acts three">
+        <button class="big ${over?'red':''}">END TURN</button>
+        <button class="sec hl"><span class="k">Strategic action</span>Play Trade (5) ▸</button>
+        <button class="sec bat"><span class="k">Stops the turn clock</span>⚔ Start battle</button>
+        ${passButton(1)}
+      </div>
+    </div>
+    <div class="rail">
+      <div class="rail-h"><span class="t">Initiative · time left</span><span class="c">2 of 6 passed</span></div>
+      <div class="rail-b">${ORDER.map(p => { const live = p.state==='active';
+        return railRow(p, over&&live ? '+0:12' : fmt(CHESS_LEFT[p.id]), live ? `this turn ${over?'3:24':'1:47'}` : 'left', over&&live); }).join('')}</div>
+      <div class="rail-f"><span><span class="sccard" style="margin-right:5px">Card</span>still to play</span>
+        <span><span class="sccard used" style="margin-right:5px">✓ Card</span>already played</span></div>
+    </div>
+  </div></div>`;
+
+S.chess = {t:'Action Phase — Chess Clock', note:
+ `The same screen in a game with the <b>chess clock</b>. Each player has one total for the whole game, here 45:00. The large clock counts down the <b>time that Kira has left</b>, and the line under it keeps the time of this turn. The rail shows the time left of every player. The settings say what uses a player's time next to their turns. A battle stops the clock, as it stops the turn clock.`,
+ mnote:
+ `The same game in the narrow layout. The size of the large clock follows its length, so a clock of an hour or more stays whole.`,
+ h:chessScreen()};
+
+S.chessOver = {t:'Action Phase — Out of Time', note:
+ `Kira used all 45:00. As with every limit, expiry is soft: the alarm sounds once, and the clock turns red and <b>counts overtime upward</b>. Nothing ends, and the table decides what happens. On Kira's later turns the clock goes on from there.`,
+ mnote:
+ `The same screen in the narrow layout.`,
+ h:chessScreen(true)};
 
 S.actionFour = {t:'Action Phase — Four Players', note:
  `In a four-player game each player holds <b>two</b> strategy cards and takes <b>one turn</b> in each cycle, at their lower card. Each rail row shows both cards: blue while still to play, grey with a ✓ once used. On a turn the player can play <b>either</b> card that is still blue, so the hero shows a play button for each card. A strategic action is the whole turn: closing its window ends the turn, so the second card waits for a <b>later turn</b>. Kira played Trade on an earlier turn and can play Warfare now. Pass stays a warning until both cards are played. Tom played both cards and has passed.`,
@@ -2488,7 +2559,7 @@ S.players = {t:'Players & Devices', note:
 
 /* ══════════════════ shell ══════════════════ */
 const GROUPS = [
-  ['Every device · iPad and phone', ['home','homeCode','opening','openingMissing','openingOutdated','openingUnreadable','setup','setupMove','setupMissing','setupNames','setupDeal','setupFailed','setupOutdated','settings','settingsNew','claimCreator','lobby','lobbyWait','lobbyEdit','lobbyMove','claim','claimSeat','claimRunning','players','playersAway','seating','reorder','remove','removeSpeaker','seatingOut','strategy','strategySeated','token','strategyFour','action','actionSeated','actionViewer','battle','overtime','actionFour','paused','pausedRule','reaction','reactionSeated','reactionOver','politics','passWarn','reconnecting','status','statusSeated','agenda','agendaSeated','round','roundSeated','history','stats']],
+  ['Every device · iPad and phone', ['home','homeCode','opening','openingMissing','openingOutdated','openingUnreadable','setup','setupMove','setupMissing','setupNames','setupDeal','setupFailed','setupOutdated','settings','settingsNew','settingsChess','claimCreator','lobby','lobbyWait','lobbyEdit','lobbyMove','claim','claimSeat','claimRunning','players','playersAway','seating','reorder','remove','removeSpeaker','seatingOut','strategy','strategySeated','token','strategyFour','action','actionSeated','actionViewer','battle','overtime','chess','chessOver','actionFour','paused','pausedRule','reaction','reactionSeated','reactionOver','politics','passWarn','reconnecting','status','statusSeated','agenda','agendaSeated','round','roundSeated','history','stats']],
 ];
 const KEYS = GROUPS.flatMap(g=>g[1]);
 // The frames: every screen draws in each of them.

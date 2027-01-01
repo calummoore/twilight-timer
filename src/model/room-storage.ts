@@ -3,7 +3,7 @@ import { parseMember, parseToken } from './devices'
 import { parseGame } from './parse'
 import { isFields, listOf, type Fields } from './parse-fields'
 import type { Room } from './room'
-import { DEFAULT_EXPANSIONS } from './settings'
+import { DEFAULT_CHESS_CLOCK, DEFAULT_EXPANSIONS } from './settings'
 import { parseSetup } from './setup'
 
 /**
@@ -34,7 +34,7 @@ export function readRoom(raw: unknown): StoredRoom {
  */
 export function parseRoom(raw: unknown): Room | null {
   const room = isFields(raw) ? upgrade(raw) : null
-  if (room?.version !== 3) return null
+  if (room?.version !== 4) return null
   const code = typeof room.code === 'string' ? parseCode(room.code) : null
   const setup = parseSetup(room.setup)
   const game = room.game === null ? null : parseGame(room.game)
@@ -47,7 +47,7 @@ export function parseRoom(raw: unknown): Room | null {
     return null
   }
   if (revision < 0 || (game === null && room.game !== null)) return null
-  return { version: 3, code, revision, setup, game, members, creator }
+  return { version: 4, code, revision, setup, game, members, creator }
 }
 
 /**
@@ -66,6 +66,12 @@ function upgrade(raw: Fields): Fields {
       const setup = isFields(raw.setup) ? raw.setup : {}
       const expansions = { ...DEFAULT_EXPANSIONS }
       return upgrade({ ...raw, version: 3, setup: { ...setup, expansions } })
+    }
+    case 3: {
+      // Builds before the chess clock stored none, so it is off.
+      const setup = isFields(raw.setup) ? raw.setup : {}
+      const chessClock = { ...DEFAULT_CHESS_CLOCK }
+      return upgrade({ ...raw, version: 4, setup: { ...setup, chessClock } })
     }
     default:
       return raw

@@ -36,6 +36,7 @@ in the futex account. The app opens at https://ti4.nexus; see
   taps move a seat, and the seats between shift into the gap. Undo takes a
   move back.
 - Optional time limits with overtime and an alarm.
+- An optional chess clock: one total time for each player for the whole game.
 - Undo that also restores time, a pause that can time rule checks, a round
   summary, and game stats.
 - Each game lives on the server under a join code, with a QR code and a link
@@ -213,11 +214,13 @@ versions.
   - `commands.ts`: start, act, undo, pause, the pause reason, resume, and
     limit changes.
   - `stats.ts`: round and game stats.
+  - `chess-clock.ts`: what uses a player's chess clock, the time used, the
+    limits that it replaces, and the overtime past it.
   - `pauses.ts`: the open pause, and the time and the count of rule checks,
     which count as game time.
   - `storage.ts`: the settings in `localStorage`.
   - `parse.ts` and `parse-parts.ts`: the parsers of the settings and of a
-    stored game. The parser reads a game of version 6 to 8.
+    stored game. The parser reads a game of version 6 to 9.
   - `device-store.ts`: the token of the browser, and its open and recent
     games.
   - `routes.ts`: the address of each screen, the join link, the game that a

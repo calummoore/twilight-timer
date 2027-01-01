@@ -63,6 +63,14 @@ export function SetupGamePanel(props: {
             <b>{props.naaluName}</b>
           </div>
         )}
+        {settings.chessClock.on && (
+          <div className="kv">
+            <span>Chess clock</span>
+            <b style={{ color: 'var(--warn)' }}>
+              {clock(settings.chessClock.ms)} each
+            </b>
+          </div>
+        )}
         <div className="kv">
           <span>Time limits</span>
           <b
@@ -75,10 +83,12 @@ export function SetupGamePanel(props: {
         </div>
         {settings.enforceLimits && (
           <>
-            <div className="kv">
-              <span>Turn limit</span>
-              <b>{limit('turn')}</b>
-            </div>
+            {!settings.chessClock.on && (
+              <div className="kv">
+                <span>Turn limit</span>
+                <b>{limit('turn')}</b>
+              </div>
+            )}
             <div className="kv" style={{ border: 'none' }}>
               <span>Reaction window</span>
               <b>{limit('reactionWindow')}</b>

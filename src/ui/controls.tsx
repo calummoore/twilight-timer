@@ -30,26 +30,31 @@ const STEP_MS = 15_000
 const MIN_MS = 15_000
 const MAX_MS = 30 * 60_000
 
-/** Minutes and seconds in 15-second steps. */
+/** Minutes and seconds, in 15-second steps unless `stepMs` says otherwise. */
 export function DurationStepper({
   ms,
   onChange,
   label,
   disabled = false,
+  stepMs = STEP_MS,
+  minMs = MIN_MS,
+  maxMs = MAX_MS,
 }: {
   ms: number
   onChange: (ms: number) => void
   label: string
   disabled?: boolean
+  stepMs?: number
+  minMs?: number
+  maxMs?: number
 }) {
-  const set = (next: number) =>
-    onChange(Math.min(MAX_MS, Math.max(MIN_MS, next)))
+  const set = (next: number) => onChange(Math.min(maxMs, Math.max(minMs, next)))
   return (
     <div className="stepper">
       <button
         aria-label={`Shorter ${label}`}
         disabled={disabled}
-        onClick={() => set(ms - STEP_MS)}
+        onClick={() => set(ms - stepMs)}
       >
         −
       </button>
@@ -57,7 +62,7 @@ export function DurationStepper({
       <button
         aria-label={`Longer ${label}`}
         disabled={disabled}
-        onClick={() => set(ms + STEP_MS)}
+        onClick={() => set(ms + stepMs)}
       >
         +
       </button>

@@ -8,8 +8,15 @@ import {
   undo,
 } from './commands'
 import { derive } from './derive'
-import { DEFAULT_SETTINGS, type Settings } from './settings'
-import type { ActionInput, Game, Limits, PauseReason, Player } from './types'
+import { DEFAULT_SETTINGS, limitsNow, type Settings } from './settings'
+import type {
+  ActionInput,
+  ChessClock,
+  Game,
+  Limits,
+  PauseReason,
+  Player,
+} from './types'
 
 /** Test support: a six-player table with a fake clock. */
 
@@ -97,8 +104,15 @@ function tableOf(start: Game) {
     pauseReason(reason: PauseReason | null) {
       game = setPauseReason(game, reason, now)
     },
-    setLimits(enforce: boolean, limits: Limits) {
-      game = setLimits(game, enforce, limits, now)
+    setLimits(enforceLimits: boolean, limits: Limits) {
+      const { chessClock } = limitsNow(game.limitsLog)
+      game = setLimits(game, { enforceLimits, limits, chessClock }, now)
+    },
+    /** Changes the chess clock alone. */
+    setChessClock(patch: Partial<ChessClock>) {
+      const { chessClock, ...rest } = limitsNow(game.limitsLog)
+      const next = { ...rest, chessClock: { ...chessClock, ...patch } }
+      game = setLimits(game, next, now)
     },
     view() {
       return derive(game, now)

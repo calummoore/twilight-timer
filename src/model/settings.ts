@@ -1,5 +1,6 @@
 import type { ExpansionId } from './factions'
-import type { Limits, LimitsChange, TimerKey } from './types'
+import { replacesLimit } from './chess-clock'
+import type { ChessClock, Limits, LimitsChange, TimerKey } from './types'
 
 export const ALARM_SOUNDS = ['klaxon', 'chime', 'beep'] as const
 export type AlarmSound = (typeof ALARM_SOUNDS)[number]
@@ -11,6 +12,7 @@ export interface Settings {
   /** Master switch. Off means pure tracking: no limit ever applies. */
   enforceLimits: boolean
   limits: Limits
+  chessClock: ChessClock
   alarmOn: boolean
   alarmSound: AlarmSound
   keepAwake: boolean
@@ -20,8 +22,11 @@ export interface Settings {
   expansions: Expansions
 }
 
-/** The time limits of a game: the master switch and each limit. */
-export type LimitSettings = Pick<Settings, 'enforceLimits' | 'limits'>
+/** The time limits of a game: the master switch, each limit, and the chess clock. */
+export type LimitSettings = Pick<
+  Settings,
+  'enforceLimits' | 'limits' | 'chessClock'
+>
 
 /** Every expansion starts on, so a table that never chooses sees them all. */
 export const DEFAULT_EXPANSIONS: Expansions = {
@@ -39,10 +44,20 @@ export const DEFAULT_LIMITS: Limits = {
   strategyPick: { on: true, ms: 45_000 },
 }
 
+/** The chess clock ships off. */
+export const DEFAULT_CHESS_CLOCK: ChessClock = {
+  on: false,
+  ms: 45 * 60_000,
+  picks: true,
+  votes: true,
+  reactions: false,
+}
+
 /** Limits ship off: tracking is the product, enforcement is opt-in. */
 export const DEFAULT_SETTINGS: Settings = {
   enforceLimits: false,
   limits: DEFAULT_LIMITS,
+  chessClock: DEFAULT_CHESS_CLOCK,
   alarmOn: true,
   alarmSound: 'klaxon',
   keepAwake: true,
@@ -54,14 +69,22 @@ export const DEFAULT_SETTINGS: Settings = {
 export function limitsNow(log: readonly LimitsChange[]): LimitSettings {
   const last = log.at(-1)
   return last
-    ? { enforceLimits: last.enforce, limits: last.limits }
+    ? {
+        enforceLimits: last.enforce,
+        limits: last.limits,
+        chessClock: last.chessClock,
+      }
     : {
         enforceLimits: DEFAULT_SETTINGS.enforceLimits,
         limits: DEFAULT_SETTINGS.limits,
+        chessClock: DEFAULT_SETTINGS.chessClock,
       }
 }
 
-/** The limit for a timer at wall-clock time `at`, or null for no limit. */
+/**
+ * The limit for a timer at wall-clock time `at`, or null for no limit. A
+ * timer that the chess clock counts has no limit of its own.
+ */
 export function limitAt(
   log: readonly LimitsChange[],
   key: TimerKey,
@@ -73,6 +96,7 @@ export function limitAt(
     current = change
   }
   if (!current?.enforce) return null
+  if (replacesLimit(current.chessClock, key)) return null
   const limit = current.limits[key]
   return limit.on ? limit.ms : null
 }

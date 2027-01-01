@@ -1,3 +1,4 @@
+import { replacesLimit } from '../../model/chess-clock'
 import {
   ALARM_SOUNDS,
   type AlarmSound,
@@ -7,6 +8,7 @@ import {
 import type { TimerKey } from '../../model/types'
 import { playAlarm, unlockAudio } from '../alarm'
 import { DurationStepper, Toggle } from '../controls'
+import { ChessClockSettings } from './ChessClockSettings'
 
 const TIMERS: { key: TimerKey; label: string; about: string }[] = [
   {
@@ -68,6 +70,9 @@ export function SettingsScreen(props: {
   const locked = !onLimits
   const setLimits = (patch: Partial<LimitSettings>) =>
     onLimits?.({ ...limits, ...patch })
+  const chess = limits.chessClock
+  // The chess clock takes the place of the limits on what it counts.
+  const timers = TIMERS.filter(({ key }) => !replacesLimit(chess, key))
   const setTimer = (key: TimerKey, patch: { on?: boolean; ms?: number }) =>
     setLimits({
       limits: { ...limits.limits, [key]: { ...limits.limits[key], ...patch } },
@@ -103,7 +108,9 @@ export function SettingsScreen(props: {
           <div style={{ flex: 1 }}>
             <div className="lb">Enforce time limits</div>
             <div className="ds">
-              Off is pure tracking. Clocks still run and every turn is recorded.
+              {chess.on
+                ? 'The limits of the timers below. The chess clock works without them.'
+                : 'Off is pure tracking. Clocks still run and every turn is recorded.'}
             </div>
           </div>
           <Toggle
@@ -113,15 +120,24 @@ export function SettingsScreen(props: {
             onChange={(enforceLimits) => setLimits({ enforceLimits })}
           />
         </div>
+        <ChessClockSettings
+          clock={chess}
+          disabled={locked}
+          onChange={(chessClock) => setLimits({ chessClock })}
+        />
         <div className="pnl">
           <div className="pnl-h">Timers</div>
-          {TIMERS.map(({ key, label, about }) => {
+          {timers.map(({ key, label, about }) => {
             const limit = limits.limits[key]
             return (
               <div key={key} className={`set-row ${limit.on ? '' : 'off'}`}>
                 <div className="txt">
                   <div className="lb">{label}</div>
-                  <div className="ds">{about}</div>
+                  <div className="ds">
+                    {key === 'reactionWindow' && chess.on && chess.reactions
+                      ? 'Secondary abilities after a strategy card is played.'
+                      : about}
+                  </div>
                 </div>
                 <div className="ctl">
                   <DurationStepper
@@ -206,8 +222,9 @@ export function SettingsScreen(props: {
             <div className="txt">
               <div className="lb">Show game time on the rail</div>
               <div className="ds">
-                Off shows only the current turn, which some groups find less
-                competitive.
+                {chess.on
+                  ? 'The rail always shows the time left on the chess clock.'
+                  : 'Off shows only the current turn, which some groups find less competitive.'}
               </div>
             </div>
             <div className="ctl" />

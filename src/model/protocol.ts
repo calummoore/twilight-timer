@@ -4,13 +4,8 @@ import { parseGame } from './parse'
 import { parseCommand } from './parse-command'
 import { isFields, isNumber, listOf } from './parse-fields'
 import { parseSetup, type Setup } from './setup'
-import type {
-  ActionInput,
-  Game,
-  Limits,
-  PauseReason,
-  SeatValues,
-} from './types'
+import type { LimitSettings } from './settings'
+import type { ActionInput, Game, PauseReason, SeatValues } from './types'
 
 /** The messages between a device and the game on the server. */
 
@@ -37,7 +32,7 @@ export type Command =
   | { type: 'pause' }
   | { type: 'resume' }
   | { type: 'pauseReason'; reason: PauseReason | null }
-  | { type: 'limits'; enforceLimits: boolean; limits: Limits }
+  | ({ type: 'limits' } & LimitSettings)
 
 /**
  * From a device. Hello names the browser and the build of the page, and each

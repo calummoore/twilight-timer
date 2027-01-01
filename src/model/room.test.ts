@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { DEFAULT_LIMITS } from './settings'
+import { DEFAULT_CHESS_CLOCK, DEFAULT_LIMITS } from './settings'
 import {
   HOST,
   JAZ,
@@ -137,17 +137,22 @@ describe('the room', () => {
   it('changes the limits of the lobby, and of the game from now on', () => {
     const s = tableServer()
     const limits = { ...DEFAULT_LIMITS, turn: { on: true, ms: MIN } }
-    const command = { type: 'limits', enforceLimits: true, limits } as const
+    const chessClock = { ...DEFAULT_CHESS_CLOCK, on: true, ms: 60 * MIN }
+    const changed = { enforceLimits: true, limits, chessClock }
+    const command = { type: 'limits', ...changed } as const
     expect(s.send(HOST, command)).toBeNull()
-    expect(s.room.setup).toEqual({ ...SETUP, enforceLimits: true, limits })
+    expect(s.room.setup).toEqual({ ...SETUP, ...changed })
     s.send(HOST, { type: 'start' })
-    expect(s.room.game?.limitsLog).toEqual([{ at: T0, enforce: true, limits }])
+    expect(s.room.game?.limitsLog).toEqual([
+      { at: T0, enforce: true, limits, chessClock },
+    ])
     s.wait(MIN)
     s.send(HOST, { ...command, enforceLimits: false })
     expect(s.room.game?.limitsLog.at(-1)).toEqual({
       at: T0 + MIN,
       enforce: false,
       limits,
+      chessClock,
     })
   })
 })

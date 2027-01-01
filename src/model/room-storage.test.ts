@@ -13,7 +13,7 @@ import {
   seatedServer,
   tableServer,
 } from './test-room'
-import { DEFAULT_EXPANSIONS } from './settings'
+import { DEFAULT_CHESS_CLOCK, DEFAULT_EXPANSIONS } from './settings'
 import { withNullCards } from './test-shapes'
 import { MIN, T0, olderTable, playStrategy, table } from './test-table'
 
@@ -36,13 +36,13 @@ describe('the stored room', () => {
     expect(readRoom(wire(room))).toEqual({ status: 'ok', room })
     // A newer build stored it, or a step of the chain is wrong: the server
     // keeps it, so it is not missing.
-    for (const raw of [{ ...room, version: 4 }, { version: 3 }, null, 'room']) {
+    for (const raw of [{ ...room, version: 5 }, { version: 4 }, null, 'room']) {
       expect(readRoom(raw)).toEqual({ status: 'unreadable' })
     }
   })
 
   it('reads a room of version 1, whose creator joined at once', () => {
-    const { expansions, ...oldSetup } = SETUP
+    const { expansions, chessClock, ...oldSetup } = SETUP
     const v1 = {
       version: 1,
       code: CODE,
@@ -51,16 +51,17 @@ describe('the stored room', () => {
       game: null,
       members: [{ id: 'd1', token: HOST, seat: null, admin: true }],
     }
-    const newest = { ...v1, version: 3, creator: null, setup: SETUP }
+    const newest = { ...v1, version: 4, creator: null, setup: SETUP }
     expect(parseRoom(wire(v1))).toEqual(newest)
     // The step sets the creator, whatever a broken room of version 1 holds.
     const odd = { ...v1, creator: 'short' }
     expect(parseRoom(wire(odd))).toEqual(newest)
     expect(expansions).toEqual(DEFAULT_EXPANSIONS)
+    expect(chessClock).toEqual(DEFAULT_CHESS_CLOCK)
   })
 
   it('reads a room of version 2 with every expansion on', () => {
-    const { expansions, ...oldSetup } = SETUP
+    const { expansions, chessClock, ...oldSetup } = SETUP
     const v2 = {
       version: 2,
       code: CODE,
@@ -70,7 +71,8 @@ describe('the stored room', () => {
       members: [],
       creator: HOST,
     }
-    const newest = { ...v2, version: 3, setup: { ...oldSetup, expansions } }
+    const setup = { ...oldSetup, expansions, chessClock }
+    const newest = { ...v2, version: 4, setup }
     expect(parseRoom(wire(v2))).toEqual(newest)
   })
 
@@ -104,7 +106,8 @@ describe('the stored room', () => {
   it('rejects a broken room', () => {
     const room = newRoom(CODE, SETUP, HOST)
     const broken = [
-      { ...room, version: 4 },
+      { ...room, version: 5 },
+      { ...room, setup: { ...SETUP, chessClock: { on: true } } },
       { ...room, code: '7qk2hn' },
       { ...room, setup: { ...SETUP, expansions: { pok: true } } },
       { ...room, revision: -1 },

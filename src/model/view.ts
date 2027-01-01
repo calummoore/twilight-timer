@@ -1,3 +1,4 @@
+import type { ChessClockView } from './chess-clock'
 import type { InitiativeSlot } from './orders'
 import type { PauseView, ReasonTotal } from './pauses'
 import type { Departure, EntryKind, Entry, Player } from './types'
@@ -9,6 +10,8 @@ export interface TimerView {
   playerId: string | null
   elapsedMs: number
   limitMs: number | null
+  /** The player's chess clock while it counts this timer, or null. */
+  chess: { usedMs: number; totalMs: number } | null
 }
 
 /** A strategy card that a player holds this round. */
@@ -151,6 +154,8 @@ export interface GameView {
   reasonTotals: ReasonTotal[]
   canUndo: boolean
   timer: TimerView | null
+  /** The chess clock of each player, or null while it is off. */
+  chessClock: ChessClockView | null
   /** Closed entries and snapshots of the running ones. */
   entries: Entry[]
   view: PhaseView

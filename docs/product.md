@@ -51,7 +51,7 @@ The core concepts have their own pages:
   and the speaker, factions, initiative order, passing, and players who
   leave.
 - [Clocks and corrections](product/clocks.md): the reaction window, battles,
-  time limits and overtime, pauses, and corrections.
+  time limits and overtime, the chess clock, pauses, and corrections.
 - [Multiplayer](product/multiplayer.md): the game on the server, join
   codes, table and seated devices, and who may tap what.
 - [New versions](product/versions.md): one version on the server and on
@@ -85,7 +85,7 @@ wait for an answer.
 | Screen              | Purpose                                                                 |
 | ------------------- | ----------------------------------------------------------------------- |
 | **Setup**           | Player count, names, colours, factions or open seats, expansions, random faction deal, seating order by ⠿ drag, speaker token |
-| **Settings**        | Time limits, alarm, display options                                      |
+| **Settings**        | Time limits, chess clock, alarm, display options                         |
 | **Speaker & Seating** | Table ring; tap a seat to move the speaker, both orders re-derive; hold a seat or tap Re-order seats, then drag or tap to move a seat; remove a player who leaves |
 | **Strategy Phase**  | Card selection in speaker order; sets initiative                         |
 | **Action Phase**    | **The hero screen.** Active clock, initiative rail, End Turn             |
@@ -173,6 +173,7 @@ From the should-have list, the MVP adds the pause.
 - [ ] Battles in a turn timed apart from the turn
 - [ ] Status and agenda phase timing
 - [ ] Optional per-timer limits, soft expiry with alarm and overtime counting
+- [ ] Optional chess clock: one total time for each player for the whole game
 - [ ] Repeatable undo over the action log, restoring elapsed time as well as state
 - [ ] History list with per-entry undo and duration editing
 - [ ] Round summary and post-game stats

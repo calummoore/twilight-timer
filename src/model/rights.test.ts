@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import type { Device } from './devices'
 import type { Command } from './protocol'
 import { mayAct, mayCommand } from './rights'
-import { DEFAULT_LIMITS } from './settings'
+import { DEFAULT_CHESS_CLOCK, DEFAULT_LIMITS } from './settings'
 import { PICKS, playStrategy, table } from './test-table'
 import type { ActionInput } from './types'
 
@@ -194,7 +194,12 @@ describe('rights of every device', () => {
     { type: 'pause' },
     { type: 'resume' },
     { type: 'pauseReason', reason: 'ruleCheck' },
-    { type: 'limits', enforceLimits: true, limits: DEFAULT_LIMITS },
+    {
+      type: 'limits',
+      enforceLimits: true,
+      limits: DEFAULT_LIMITS,
+      chessClock: DEFAULT_CHESS_CLOCK,
+    },
   ]
 
   it('lets only an admin device send the table commands', () => {

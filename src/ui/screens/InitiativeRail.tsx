@@ -2,7 +2,7 @@ import { factionName } from '../../model/factions'
 import { cardName } from '../../model/rules'
 import type { GameView, PhaseView } from '../../model/view'
 import { pc } from '../colour'
-import { clock, plural } from '../format'
+import { clock, plural, timerText } from '../format'
 
 type ActionView = Extract<PhaseView, { phase: 'action' }>
 
@@ -12,6 +12,8 @@ export function InitiativeRail(props: {
   showCumulative: boolean
 }) {
   const { game, view } = props
+  // With a chess clock, each row shows the time left in place of the total.
+  const chess = game.chessClock
   const byId = new Map(game.players.map((p) => [p.id, p]))
   const turnMs =
     view.reaction?.turnMs ??
@@ -20,7 +22,11 @@ export function InitiativeRail(props: {
   return (
     <div className="rail">
       <div className="rail-h">
-        <span className="t">Initiative · set by strategy card</span>
+        <span className="t">
+          {chess
+            ? 'Initiative · time left'
+            : 'Initiative · set by strategy card'}
+        </span>
         <span className="c">
           {view.passedCount} of {view.rail.length} passed
         </span>
@@ -29,6 +35,9 @@ export function InitiativeRail(props: {
         {view.rail.map((row) => {
           const player = byId.get(row.playerId)
           const active = row.state === 'active'
+          const left =
+            chess &&
+            timerText(chess.usedMs[row.playerId] ?? 0, chess.clock.ms, true)
           return (
             <div
               key={row.playerId}
@@ -59,17 +68,23 @@ export function InitiativeRail(props: {
                 </div>
               </div>
               <div className="tm">
-                <div className="a num">
-                  {props.showCumulative
-                    ? clock(row.totalMs)
-                    : active
-                      ? clock(turnMs)
-                      : ''}
+                <div className={`a num ${left?.over ? 'out' : ''}`}>
+                  {left
+                    ? left.text
+                    : props.showCumulative
+                      ? clock(row.totalMs)
+                      : active
+                        ? clock(turnMs)
+                        : ''}
                 </div>
                 <div className="b num">
                   {active
                     ? `this turn ${clock(turnMs)}`
-                    : plural(row.turns, 'turn')}
+                    : left
+                      ? left.over
+                        ? 'over'
+                        : 'left'
+                      : plural(row.turns, 'turn')}
                 </div>
               </div>
             </div>

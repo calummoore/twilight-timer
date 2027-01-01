@@ -1,5 +1,10 @@
 import { isFields, listOf } from './parse-fields'
-import { parseExpansions, parseLimits, parseSeat } from './parse-parts'
+import {
+  parseChessClock,
+  parseExpansions,
+  parseLimits,
+  parseSeat,
+} from './parse-parts'
 import { MAX_PLAYERS, MIN_PLAYERS } from './rules'
 import type { Expansions, LimitSettings } from './settings'
 import type { Seat } from './types'
@@ -26,13 +31,21 @@ export function parseSetup(raw: unknown): Setup | null {
   if (!isFields(raw)) return null
   const players = listOf(raw.players, parseSeat)
   const limits = parseLimits(raw.limits)
+  const chessClock = parseChessClock(raw.chessClock)
   const expansions = parseExpansions(raw.expansions)
   const { speakerId, enforceLimits } = raw
-  if (!players || !limits || !expansions) return null
+  if (!players || !limits || !chessClock || !expansions) return null
   if (typeof enforceLimits !== 'boolean') return null
   if (players.length < MIN_PLAYERS || players.length > MAX_PLAYERS) return null
   const ids = new Set(players.map((p) => p.id))
   if (ids.size !== players.length) return null
   if (typeof speakerId !== 'string' || !ids.has(speakerId)) return null
-  return { players, speakerId, expansions, enforceLimits, limits }
+  return {
+    players,
+    speakerId,
+    expansions,
+    enforceLimits,
+    limits,
+    chessClock,
+  }
 }

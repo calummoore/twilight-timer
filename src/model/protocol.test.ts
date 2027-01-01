@@ -6,7 +6,7 @@ import {
   parseServerMessage,
   type Command,
 } from './protocol'
-import { DEFAULT_LIMITS } from './settings'
+import { DEFAULT_CHESS_CLOCK, DEFAULT_LIMITS } from './settings'
 import { BUILD, HOST, SETUP } from './test-room'
 import { PLAYERS, table } from './test-table'
 
@@ -42,7 +42,12 @@ describe('messages from a device', () => {
       { type: 'resume' },
       { type: 'pauseReason', reason: 'ruleCheck' },
       { type: 'pauseReason', reason: null },
-      { type: 'limits', enforceLimits: true, limits: DEFAULT_LIMITS },
+      {
+        type: 'limits',
+        enforceLimits: true,
+        limits: DEFAULT_LIMITS,
+        chessClock: { ...DEFAULT_CHESS_CLOCK, on: true, reactions: true },
+      },
     ]
     for (const command of commands) {
       const message = { type: 'command', rev: 7, command }
@@ -105,7 +110,22 @@ describe('messages from a device', () => {
       {
         type: 'command',
         rev: 1,
-        command: { type: 'limits', enforceLimits: true, limits: {} },
+        command: {
+          type: 'limits',
+          enforceLimits: true,
+          limits: {},
+          chessClock: DEFAULT_CHESS_CLOCK,
+        },
+      },
+      {
+        type: 'command',
+        rev: 1,
+        command: {
+          type: 'limits',
+          enforceLimits: true,
+          limits: DEFAULT_LIMITS,
+          chessClock: { ...DEFAULT_CHESS_CLOCK, ms: 0 },
+        },
       },
       'hello',
       null,

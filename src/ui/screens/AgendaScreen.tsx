@@ -2,7 +2,7 @@ import { AGENDAS_PER_ROUND } from '../../model/rules'
 import type { GameView, PhaseView } from '../../model/view'
 import { pc } from '../colour'
 import { WaitLabel } from '../controls'
-import { clock, timerText } from '../format'
+import { clock, playerTimerText } from '../format'
 import { whose, type Rights } from '../rights'
 
 type AgendaView = Extract<PhaseView, { phase: 'agenda' }>
@@ -23,10 +23,7 @@ export function AgendaScreen(props: {
   const timer = game.timer
   const voting = view.voters.find((v) => v.state === 'now')
   const voter = voting ? byId.get(voting.playerId) : undefined
-  const voteClock =
-    timer?.kind === 'vote'
-      ? timerText(timer.elapsedMs, timer.limitMs, true)
-      : null
+  const voteClock = timer?.kind === 'vote' ? playerTimerText(timer) : null
   const discussing = view.stage === 'discussion' && timer?.kind === 'discussion'
   const discussionMs = discussing ? timer.elapsedMs : view.discussionMs
   const limitMs = discussing ? timer.limitMs : view.discussionLimitMs

@@ -15,7 +15,8 @@ export function RoundSummaryScreen(props: {
   const next = { kind: 'phaseStepped' } as const
   const ids = playersOfRound(game.players, game.departures, game.round)
   const byId = new Map(game.players.map((p) => [p.id, p]))
-  const stats = roundStats(game.entries, game.round, ids)
+  const chess = game.chessClock?.clock ?? null
+  const stats = roundStats(game.entries, game.round, ids, chess)
   const previous =
     game.round > 1 ? roundStats(game.entries, game.round - 1, []) : null
   const delta = previous ? stats.lengthMs - previous.lengthMs : null

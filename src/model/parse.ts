@@ -2,6 +2,7 @@ import { EXPANSIONS } from './factions'
 import { bool, isFields, isNumber, listOf, type Fields } from './parse-fields'
 import {
   parseAction,
+  parseChessClock,
   parseInterval,
   parseLimits,
   parseLimitsChange,
@@ -10,6 +11,7 @@ import {
 } from './parse-parts'
 import {
   ALARM_SOUNDS,
+  DEFAULT_CHESS_CLOCK,
   DEFAULT_SETTINGS,
   type Expansions,
   type Settings,
@@ -22,7 +24,7 @@ import type { Game } from './types'
  */
 export function parseGame(raw: unknown): Game | null {
   const game = isFields(raw) ? upgrade(raw) : null
-  if (game?.version !== 8) return null
+  if (game?.version !== 9) return null
   const players = listOf(game.players, parsePlayer)
   const actions = listOf(game.actions, parseAction)
   const pauses = listOf(game.pauses, parsePause)
@@ -39,7 +41,7 @@ export function parseGame(raw: unknown): Game | null {
     return null
   }
   return {
-    version: 8,
+    version: 9,
     startedAt,
     players,
     firstSpeakerId,
@@ -65,6 +67,19 @@ function upgrade(raw: Fields): Fields {
     case 7:
       // Builds before battles have the shape of version 8.
       return upgrade({ ...raw, version: 8 })
+    case 8:
+      // Builds before the chess clock stored none, so it is off.
+      return upgrade({
+        ...raw,
+        version: 9,
+        limitsLog: Array.isArray(raw.limitsLog)
+          ? raw.limitsLog.map((change: unknown) =>
+              isFields(change)
+                ? { ...change, chessClock: { ...DEFAULT_CHESS_CLOCK } }
+                : change,
+            )
+          : raw.limitsLog,
+      })
     default:
       return raw
   }
@@ -78,6 +93,7 @@ export function parseSettings(raw: unknown): Settings {
   return {
     enforceLimits: bool(raw.enforceLimits, d.enforceLimits),
     limits: parseLimits(raw.limits) ?? d.limits,
+    chessClock: parseChessClock(raw.chessClock) ?? d.chessClock,
     alarmOn: bool(raw.alarmOn, d.alarmOn),
     alarmSound: sound ?? d.alarmSound,
     keepAwake: bool(raw.keepAwake, d.keepAwake),

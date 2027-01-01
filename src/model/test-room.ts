@@ -2,7 +2,11 @@ import type { Random } from './deal'
 import { derive } from './derive'
 import type { Command } from './protocol'
 import { applyCommand, newRoom, type Rejection, type Room } from './room'
-import { DEFAULT_EXPANSIONS, DEFAULT_LIMITS } from './settings'
+import {
+  DEFAULT_CHESS_CLOCK,
+  DEFAULT_EXPANSIONS,
+  DEFAULT_LIMITS,
+} from './settings'
 import type { Setup } from './setup'
 import { PICKS, PLAYERS, SEC, T0 } from './test-table'
 import type { ActionInput } from './types'
@@ -27,6 +31,7 @@ export const SETUP: Setup = {
   expansions: DEFAULT_EXPANSIONS,
   enforceLimits: false,
   limits: DEFAULT_LIMITS,
+  chessClock: DEFAULT_CHESS_CLOCK,
 }
 
 /** The random source of the test server: always the first choice. */

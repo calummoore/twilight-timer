@@ -1,3 +1,5 @@
+import type { TimerView } from '../model/view'
+
 /** `m:ss`, or `h:mm:ss` from one hour. Rounds down to the second. */
 export function clock(ms: number): string {
   const total = Math.max(0, Math.floor(ms / 1000))
@@ -46,6 +48,19 @@ export function timerText(
   return over
     ? { text: `+${clock(elapsedMs - limitMs)}`, over }
     : { text: countdown(limitMs - elapsedMs), over }
+}
+
+/**
+ * The text of a player's timer: the time left on their chess clock while it
+ * counts the timer, else the timer with its own limit.
+ */
+export function playerTimerText(timer: TimerView): {
+  text: string
+  over: boolean
+} {
+  return timer.chess
+    ? timerText(timer.chess.usedMs, timer.chess.totalMs, true)
+    : timerText(timer.elapsedMs, timer.limitMs, true)
 }
 
 const DAY_MS = 86_400_000

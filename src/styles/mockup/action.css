@@ -27,6 +27,8 @@
 .hero.battle .bigclock{color:var(--warn)}
 .hero.battle .clock-sub{font-size:15px}
 .hero.battle .clock-sub b{color:var(--txt)}
+/* the chess clock: the large clock is the time left, often an hour or more, so its size follows its length, --len */
+.hero.chess .bigclock{--fit:calc((100cqw - 548px) / (var(--len) * .53)); font-size:min(186px, var(--fit))}
 
 .limitbar{height:7px; background:#131b25; border-radius:4px; margin-top:20px; overflow:hidden}
 .limitbar i{display:block; height:100%; background:var(--pc); border-radius:4px; transition:width .9s linear}
@@ -78,6 +80,7 @@
 .row .tm{text-align:right}
 .row .tm .a{font-size:17px; font-weight:700; letter-spacing:-.01em}
 .row .tm .b{font-size:11px; color:var(--faint); margin-top:2px}
+.row .tm .a.out{color:var(--danger)}
 .row.active{background:color-mix(in srgb,var(--pc) 14%, #0b111a); box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--pc) 45%, transparent)}
 .row.passed{opacity:.42}
 .row.passed .nm{text-decoration:line-through; text-decoration-color:var(--faint)}

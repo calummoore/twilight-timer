@@ -7,6 +7,7 @@ import {
   TIMER_KEYS,
   type Action,
   type ActionInput,
+  type ChessClock,
   type Interval,
   type Limits,
   type LimitsChange,
@@ -132,8 +133,17 @@ function parseReasonRange(raw: unknown): ReasonRange | null {
 export function parseLimitsChange(raw: unknown): LimitsChange | null {
   if (!isFields(raw) || !isNumber(raw.at)) return null
   const limits = parseLimits(raw.limits)
-  if (typeof raw.enforce !== 'boolean' || !limits) return null
-  return { at: raw.at, enforce: raw.enforce, limits }
+  const chessClock = parseChessClock(raw.chessClock)
+  if (typeof raw.enforce !== 'boolean' || !limits || !chessClock) return null
+  return { at: raw.at, enforce: raw.enforce, limits, chessClock }
+}
+
+export function parseChessClock(raw: unknown): ChessClock | null {
+  if (!isFields(raw) || !isNumber(raw.ms) || raw.ms <= 0) return null
+  const { on, ms, picks, votes, reactions } = raw
+  if (typeof on !== 'boolean' || typeof picks !== 'boolean') return null
+  if (typeof votes !== 'boolean' || typeof reactions !== 'boolean') return null
+  return { on, ms, picks, votes, reactions }
 }
 
 export function parseLimits(raw: unknown): Limits | null {
