@@ -222,8 +222,9 @@ export function SettingsScreen(props: {
             <div className="txt">
               <div className="lb">Show game time on the rail</div>
               <div className="ds">
-                Off shows only the current turn, which some groups find less
-                competitive.
+                {chess.on
+                  ? 'The rail always shows the time left on the chess clock.'
+                  : 'Off shows only the current turn, which some groups find less competitive.'}
               </div>
             </div>
             <div className="ctl" />

@@ -1454,7 +1454,7 @@ function settingsScreen(game=true, chess=false){ return `<div class="space"></di
     <div class="pnl" style="margin-top:16px">
       <div class="pnl-h">Display</div>
       ${setRow('Keep screen awake','Stops the screen sleeping mid-game.','',tog(true))}
-      ${setRow('Show game time on the rail','Off shows only the current turn, which some groups find less competitive.','',tog(true))}
+      ${setRow('Show game time on the rail',chess?'The rail always shows the time left on the chess clock.':'Off shows only the current turn, which some groups find less competitive.','',tog(true))}
     </div>
   </div></div>`; }
 
