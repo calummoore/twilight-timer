@@ -830,10 +830,10 @@ kbd{background:var(--panel2); border:1px solid var(--line2); border-radius:4px; 
   .top.game{grid-template-columns:1fr auto; grid-template-areas:"round gt" "spk tools" "extra extra" "pill pill";
     column-gap:8px; row-gap:0; padding:10px 16px 0; border-bottom:none}
   .top.game .round{font-size:11px}
-  .top.game .ibtn{padding:9px 12px}
+  .top.game .ibtn{padding:9px 10px}
   .top.game .ibtn .word{display:none}
   .top.game .chips, .top.game .tools, .top.game .extra, .top.game .phase-pill{margin-top:10px}
-  .top.game .chips{gap:8px}
+  .top.game .chips, .top.game .tools{gap:6px}
   .top.game .ph-now{display:inline}
   .top.game .gt{font-size:10.5px}
   .top.game .gt b{font-size:15px; margin-left:6px}
@@ -908,32 +908,36 @@ kbd{background:var(--panel2); border:1px solid var(--line2); border-radius:4px; 
 
   /* reaction window: a sheet under the top bar, one row per reacting player */
   .rw{inset:var(--top-h, 147px) 0 0; border-bottom:none; border-radius:22px 22px 0 0;
-    padding:18px 16px 14px}
-  .rw-h{display:block}
-  .rw-h h3{font-size:25px; margin-top:4px}
-  .rw-h .by{font-size:13px}
-  .rw-clock{margin:12px 0 0; text-align:center}
-  .rw-clock .t{font-size:68px}
-  .rw-bar{margin:12px 0 10px}
+    padding:14px 16px 12px}
+  /* the clock sits right of the card name and drops its label, so that the rows of the players get the height */
+  .rw-h{display:grid; grid-template-columns:1fr auto; grid-template-areas:"lbl lbl" "card t" "by by"; gap:5px 12px; align-items:center}
+  .rw-h > div{display:contents}
+  .rw-h .lbl{grid-area:lbl}
+  .rw-h h3{grid-area:card; font-size:25px; margin:0}
+  .rw-h .by{grid-area:by; font-size:13px; margin:0}
+  .rw-h .by i{flex:none}
+  .rw-clock .t{grid-area:t; font-size:46px; text-align:right}
+  .rw-clock .l{display:none}
+  .rw-bar{margin:12px 0}
+  .rw-bar:empty{height:0; margin:14px 0 0}
   .rw-spk{gap:8px; padding:10px 12px; margin-bottom:10px}
   .rw-spk .opts{gap:6px}
   .spkopt{flex:1 1 30%; padding:10px 6px}
-  .tiles{grid-template-columns:1fr; gap:7px; overflow-y:auto; align-content:start; scrollbar-width:none}
+  .tiles{grid-template-columns:1fr; grid-auto-rows:max-content; gap:6px; overflow-y:auto; align-content:start; scrollbar-width:none}
   .rw .tiles{flex:1 1 0; min-height:120px}
-  .tile{display:grid; grid-template-columns:1fr auto; column-gap:12px; align-items:center; min-height:54px; padding:8px 9px 8px 14px}
+  .tile{display:grid; grid-template-columns:1fr auto; column-gap:12px; align-items:center; min-height:54px; padding:7px 8px 7px 14px}
   .tile .nm{grid-row:1; grid-column:1; font-size:16px}
   .tile .fc{grid-row:2; grid-column:1; margin-top:2px}
   .tile .st{grid-row:1; grid-column:2; margin:0; text-align:right; font-size:12.5px}
   .tile .took{grid-row:2; grid-column:2; margin:2px 0 0; text-align:right}
-  .tile .tapme{grid-row:1 / span 2; grid-column:2; margin:0; padding:12px 14px; font-size:13.5px}
+  .tile .tapme{grid-row:1 / span 2; grid-column:2; margin:0; padding:10px 14px; font-size:13px}
   .tile .pchip{position:static; grid-row:1; grid-column:1; justify-self:end}
-  .tile.tile-idle{display:flex; min-height:38px; font-size:12px}
-  .tile.tile-idle br{display:none}
-  .rw-f{flex-wrap:wrap; gap:10px; margin-top:12px}
-  .rw-f .note{flex-basis:100%}
+  .tile.tile-idle{display:none}
+  .rw-f{flex-wrap:wrap; gap:8px; margin-top:10px}
+  .rw-f .note{flex-basis:100%; font-size:12px; line-height:1.4}
   .rw-f .spacer{display:none}
-  .rw-f .ibtn{flex:1; justify-content:center; padding:12px}
-  .rw-f .big{flex-basis:100%; font-size:22px; padding:19px}
+  .rw-f .ibtn{align-self:stretch; padding:0 14px; margin-bottom:8px}
+  .rw-f .big{flex:1; font-size:19px; padding:14px 10px; margin-bottom:8px}
 
   /* strategy phase */
   .picker{display:grid; grid-template-columns:1fr auto; grid-template-areas:"who t" "help help" "spk spk"; gap:8px 12px; padding:12px 14px}
@@ -1781,7 +1785,7 @@ const reactionScreen = (w, me=TABLE) => { const mine = id => me.admin || me.seat
 S.reaction = {t:'Reaction Window (overlay)', note:
  `The mechanic that makes a naive chess clock wrong for TI4. Playing a strategy card <b>stops the active player's clock</b> and opens a window for everyone else's secondary abilities — real table time that belongs to nobody, so it's charged to nobody. Each player taps their own tile when they're done, whether they resolved the secondary or declined it. The window closes when the last tile is marked. <b>Mark all done</b> closes it early: every player still waiting is marked done at that moment. Closing the window <b>ends Kira's turn</b>, because the strategic action was her action for the turn, and the next player's clock starts at once. Her turn keeps the 1:47 before she played the card. Note that <b>passed players still get a tile</b>: passing stops you taking turns, not resolving secondaries. A player who leaves the game during the window counts as done, and their tile shows <b>Left</b>. When the player who played the card leaves, their turn ends, and the next turn starts when the window closes. The top bar stays above the window, so the table can <b>pause</b> for a break, undo, or move the speaker during it.`,
  mnote:
- `The window opens under the top bar, so Pause, Undo, and Settings stay in reach. On a phone, it is a sheet, and each reacting player gets a row with a large Mark Done button.`,
+ `The window opens under the top bar, so Pause, Undo, and Settings stay in reach. On a phone, it is a sheet: the clock sits right of the card name without its label, and each reacting player gets a row with a large Mark Done button. The tile of the active player is not shown, because the sheet names that player at the top.`,
  h:reactionScreen(WINDOWS.trade)};
 
 // The same window a little earlier, on Jaz's phone: Jaz has not marked done yet.
@@ -1801,7 +1805,7 @@ S.reactionSeated = {t:'Reaction Window — Seated Device', note:
 S.reactionOver = {t:'Reaction Window — Over Limit', note:
  `The same window once its limit passes. As with every limit, expiry is soft: the window clock turns red and <b>counts overtime upward</b>, and an alarm sounds. The window stays open and nothing advances, so Sam and Wren can still mark done, and the overtime goes into the round and post-game stats. Only a tap closes the window and ends Kira's turn, so undo can always take the close back. <b>＋ Add 1:00</b> moves the limit.`,
  mnote:
- `The same overtime window in the narrow layout. On a phone, the red overtime clock sits above the tiles of the sheet.`,
+ `The same overtime window in the narrow layout. On a phone, the red overtime clock sits right of the card name, and Add 1:00 sits left of Mark all done.`,
  h:reactionScreen(WINDOWS.over)};
 
 S.politics = {t:'Reaction Window — Politics', note:
